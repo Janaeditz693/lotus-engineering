@@ -1,0 +1,132 @@
+const menu = document.querySelector('.menu-toggle');
+const navigation = document.querySelector('#main-nav');
+if (menu && navigation) {
+  menu.hidden = false;
+  document.documentElement.classList.add('js-nav');
+  const setMenu = open => {
+    menu.setAttribute('aria-expanded', open);
+    navigation.classList.toggle('is-open', open);
+  };
+  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  navigation.addEventListener('click', event => {
+    if (event.target.closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+}
+
+const controls = document.querySelector('#product-controls');
+if (controls) {
+  const search = document.querySelector('#product-search');
+  const cards = [...document.querySelectorAll('[data-product]')];
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  const count = document.querySelector('#results-count');
+  const empty = document.querySelector('#no-products');
+  let category = '';
+  const update = () => {
+    const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    for (const card of cards) {
+      const matches = (!category || card.dataset.category === category) &&
+        words.every(word => card.dataset.search.includes(word));
+      card.hidden = !matches;
+      if (matches) visible++;
+    }
+    for (const filter of filters) filter.setAttribute('aria-pressed', filter.dataset.filter === category);
+    count.textContent = visible + (visible === 1 ? ' product' : ' products');
+    empty.hidden = visible > 0;
+  };
+  const restore = () => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedCategory = params.get('category');
+    category = filters.find(button => button.dataset.filter === requestedCategory)?.dataset.filter || '';
+    search.value = (params.get('q') || '').slice(0, 100);
+    update();
+  };
+  const save = () => {
+    const url = new URL(window.location.href);
+    if (category) url.searchParams.set('category', category);
+    else url.searchParams.delete('category');
+    if (search.value.trim()) url.searchParams.set('q', search.value.trim());
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    update();
+  };
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      category = filter.dataset.filter;
+      save();
+    });
+  }
+  search.addEventListener('input', save);
+  document.querySelector('#clear-filters').addEventListener('click', () => {
+    category = '';
+    search.value = '';
+    save();
+    search.focus();
+  });
+  window.addEventListener('popstate', restore);
+  restore();
+  controls.hidden = false;
+}
+
+const form = document.querySelector('#quote-form');
+if (form) {
+  const selection = document.querySelector('#quote-product');
+  const draft = document.querySelector('#quote-draft');
+  const draftText = document.querySelector('#draft-text');
+  const openEmail = document.querySelector('#open-email');
+  const copyStatus = document.querySelector('#copy-status');
+  const product = new URLSearchParams(window.location.search).get('product');
+  if ([...selection.options].some(option => option.value === product)) selection.value = product;
+  form.hidden = false;
+
+  form.addEventListener('input', () => { draft.hidden = true; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const get = name => fields.get(name).trim();
+    const nameField = form.elements.namedItem('name');
+    const requirementsField = form.elements.namedItem('requirements');
+    nameField.setCustomValidity(get('name') ? '' : 'Enter your name.');
+    requirementsField.setCustomValidity(get('requirements').length >= 10 ? '' : 'Add at least 10 characters about your requirements.');
+    if (!form.reportValidity()) return;
+
+    const productName = selection.selectedOptions[0].textContent;
+    const subject = 'Quote enquiry: ' + productName;
+    const contactDetails = [
+      ['Name', 'name'],
+      ['Company', 'company'],
+      ['Email', 'email'],
+      ['Phone', 'phone'],
+      ['Project location', 'location'],
+    ].filter(([, field]) => get(field)).map(([label, field]) => label + ': ' + get(field));
+    const body = [
+      'Hello Lotus Engineering,', '',
+      'I would like to request a quote for ' + productName + '.', '',
+      ...contactDetails, '', 'Requirements:', get('requirements'), '', 'Thank you.',
+    ].join('\r\n');
+    draftText.value = 'Subject: ' + subject + '\n\n' + body;
+    openEmail.href = 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    copyStatus.textContent = '';
+    draft.hidden = false;
+    document.querySelector('#draft-heading').focus();
+  });
+  for (const field of [form.elements.namedItem('name'), form.elements.namedItem('requirements')]) {
+    field.addEventListener('input', () => field.setCustomValidity(''));
+  }
+  document.querySelector('#copy-email').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(draftText.value);
+      copyStatus.textContent = 'Enquiry copied.';
+    } catch {
+      draftText.focus();
+      draftText.select();
+      copyStatus.textContent = 'Enquiry selected. Use your device’s copy command.';
+    }
+  });
+}

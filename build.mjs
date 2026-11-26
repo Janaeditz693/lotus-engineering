@@ -1,0 +1,340 @@
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { categories, commonQuestions, company, products } from './catalog.mjs';
+
+const origin = process.env.LOTUS_SITE_ORIGIN || 'https://lotus-engineering.woollycamellia128.chatgpt.site';
+const noindex = process.env.LOTUS_SITE_INDEXING !== 'enabled';
+const out = new URL('./dist/', import.meta.url);
+const catalog = '/products/';
+const enquiry = '/enquiries/';
+const productPath = product => catalog + product.slug + '/';
+const quotePath = product => enquiry + (product ? '?product=' + product.slug : '');
+const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const maps = 'https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(company.name + ', ' + company.street + ', ' + company.locality + ' ' + company.pin);
+const svgPaths = {
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  diagonal: '<path d="M6 18 18 6M8 6h10v10"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  fan: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><path d="M12 10.5c-5-5 3-8 4.2-2.5.4 1.5-1.4 2.5-2.8 3M13.3 12.8c6.8-1.8 5.4 6.7 0 5.1-1.6-.5-1.4-2.5-1.4-4.2M10.8 12.8c-1.8 6.8-8.4 1.3-4.3-2.5 1.1-1 2.8.2 4.2 1"/>',
+  pin: '<path d="M19 10c0 5.2-7 10-7 10S5 15.2 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  phone: '<path d="M8 3H5c-1 0-2 1-2 2 0 8 8 16 16 16 1 0 2-1 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2Z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/>',
+  duct: '<path d="M3 4h6v7a4 4 0 0 0 4 4h7v6h-7A10 10 0 0 1 3 11zm0 3h6m8 8v6"/>',
+  filter: '<path d="M3 4h18v4l-7 6v5l-4 2v-7L3 8Z"/><path d="M3 8h18"/>',
+  tank: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 13c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  steel: '<path d="M4 4h16v4h-6v8h6v4H4v-4h6V8H4z"/>',
+  drawing: '<path d="M5 3h10l4 4v14H5zM14 3v6h5M8 13h8m-8 4h6"/>',
+  tools: '<path d="m13 8 3 3a6 6 0 0 0 5-7l-4 3-2-2 3-4a6 6 0 0 0-7 7L3 16a2.8 2.8 0 0 0 4 4l8-8"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+};
+const icon = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgPaths[name]}</svg>`;
+const brand = `<a class="brand" href="/" aria-label="Lotus Engineering home"><span class="brand-mark"><img src="/assets/mark.svg" alt="" width="42" height="42"></span><span>LOTUS<span>ENGINEERING</span></span></a>`;
+const nav = [
+  ['Home', '/'],
+  ['Products', catalog],
+  ['Services', '/services/'],
+  ['About', '/about/'],
+  ['Enquiries', enquiry],
+];
+const line = (label, link, iconName = 'diagonal') => `<a class="text-link" href="${link}">${label} ${icon(iconName)}</a>`;
+const button = (label, link, style = 'primary', iconName = 'arrow') => `<a class="button ${style}" href="${link}">${label} ${icon(iconName)}</a>`;
+const kicker = label => `<p class="kicker">${label}</p>`;
+const sections = new Map();
+const imageAlt = { fan: 'Illustration of a centrifugal exhaust fan in a steel scroll housing', duct: 'Illustrative industrial steel duct installation', fabrication: 'Illustrative welding work on a steel assembly' };
+const visual = (image, opts = {}) => `<img class="${opts.className || ''}" src="/assets/${image}${opts.small ? '-small' : ''}.webp" alt="${opts.alt ?? imageAlt[image]}" width="${opts.small ? 720 : 1440}" height="${opts.small ? 480 : 960}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const header = active => `<a href="#main" class="skip">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">${brand}
+  <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>${icon('menu')}<span>Menu</span></button>
+  <nav class="main-nav" id="main-nav" aria-label="Main navigation">${nav.map(([name, href]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
+  ${button('Request a quote', enquiry, 'primary header-quote', 'diagonal')}
+</div></header>`;
+const footer = `<footer class="site-footer"><div class="wrap">
+  <div class="footer-grid">
+    <div>${brand}<p>Industrial airflow equipment and mild steel fabrication in Bengaluru.</p></div>
+    <div><h2>Explore</h2>${nav.slice(1).map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}</div>
+    <div><h2>Products</h2><a href="${productPath(products[0])}">Centrifugal fans</a><a href="${productPath(products[2])}">Bag filters</a><a href="${productPath(products[5])}">Mild steel tanks</a><a href="${catalog}">All products</a></div>
+    <div><h2>Get in touch</h2><address><a href="tel:${company.tel}">${company.phone}</a><a href="mailto:${company.email}">${company.email}</a><a href="${maps}">Machohalli, Bengaluru 560091 ${icon('diagonal')}</a></address></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 Lotus Engineering</span><span>Images are illustrative.</span></div>
+</div></footer>`;
+const breadcrumbs = crumbs => `<nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="/">Home</a></li>${crumbs.map(([name, path], i) => `<li>${icon('chevron')}${i === crumbs.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${path}">${esc(name)}</a>`}</li>`).join('')}</ol></nav>`;
+const intro = ({ heading, label, copy, crumbs, extra = '' }) => `<section class="page-intro"><div class="wrap">${breadcrumbs(crumbs)}<div class="intro-inner">${kicker(label)}<h1>${heading}</h1><p>${copy}</p>${extra}</div></div></section>`;
+const faq = (questions, heading = 'Buyer questions') => `<section class="section faq-section"><div class="wrap faq-grid"><div>${kicker('QUESTIONS & ANSWERS')}<h2>${heading}</h2></div><div class="faq-list">${questions.map(([q, a]) => `<details><summary>${esc(q)}<span class="plus" aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>`;
+const quoteBand = (heading, copy, product) => `<section class="quote-band"><div class="wrap quote-inner"><div>${kicker('PROJECT ENQUIRIES')}<h2>${heading}</h2><p>${copy}</p></div>${button('Request a quote', quotePath(product), 'primary', 'diagonal')}</div></section>`;
+const productCard = (product, useImage = false, search = false) => `<article class="product-card"${search ? ` data-product data-category="${esc(product.category)}" data-search="${esc([product.name, product.category, product.summary, product.application, product.slug === 'centrifugal-fans' ? 'blower centrifugal blower exhaust pressure CFM' : ''].join(' ').toLowerCase())}"` : ''}>
+  ${useImage ? `<a class="card-media" tabindex="-1" aria-hidden="true" href="${productPath(product)}">${visual(product.image, { small: true, alt: '' })}</a>` : ''}
+  <div class="product-card-body"><p class="card-kind">${icon(product.icon)} ${esc(product.category)}</p>
+  <h3><a href="${productPath(product)}">${esc(product.name)}</a></h3><p>${esc(product.summary)}</p>
+  ${line('View details', productPath(product), 'arrow')}</div>
+</article>`;
+const homeTiles = [
+  [products[0], 'Air movement', 'Centrifugal fans', 'Choose a fan around the airflow and pressure your system needs.'],
+  [products[3], 'Exhaust & filtration', 'Exhaust & filtration', 'Explore roof extractors, bag filters and kitchen fume exhaust systems.'],
+  [products[6], 'Drawing-led manufacturing', 'MS fabrication', 'Enquire about mild steel tanks, stands, supports and made-to-drawing parts.'],
+];
+const homeCards = homeTiles.map(([product, label, heading, copy], i) => {
+  const href = i === 0 ? productPath(product) : catalog + '?category=' + encodeURIComponent(product.category);
+  return `<article class="product-card home-card"><a class="card-media" tabindex="-1" aria-hidden="true" href="${href}">${visual(product.image, {small: true, alt: ''})}</a><div class="product-card-body">
+  <p class="card-kind">${icon(product.icon)} ${label}</p><h3><a href="${href}">${heading}</a></h3><p>${copy}</p>${line('Explore ' + (i === 0 ? 'fans' : i === 1 ? 'systems' : 'fabrication'), href, 'arrow')}
+  </div></article>`;
+}).join('');
+
+sections.set('/', {
+  title: 'Industrial Fans & MS Fabrication in Bengaluru',
+  description: 'Lotus Engineering manufactures centrifugal fans, industrial exhaust equipment and custom mild steel fabrication in Machohalli, Bengaluru. Browse products and request a quote.',
+  active: '/',
+  image: 'fan',
+  questions: commonQuestions,
+  body: `
+  <section class="hero">
+    ${visual('fan', { className: 'hero-image', eager: true })}
+    <div class="hero-fade"></div>
+    <div class="wrap hero-inner"><div class="hero-copy">
+      ${kicker('INDUSTRIAL MANUFACTURING · BENGALURU')}
+      <h1>Industrial airflow.<br><em>Precision fabrication.</em></h1>
+      <p>Lotus Engineering manufactures centrifugal fans, industrial exhaust equipment and custom mild steel parts for manufacturing and engineering projects.</p>
+      <div class="actions">${button('Explore products', catalog)}${button('Request a quote', enquiry, 'outline', 'diagonal')}</div>
+    </div></div>
+    <div class="wrap hero-caption"><span>ILLUSTRATIVE EQUIPMENT IMAGE</span></div>
+  </section>
+  <div class="capability-bar"><div class="wrap capability-inner"><span>${icon('fan')} Centrifugal &amp; axial fans</span><span>${icon('duct')} Industrial exhaust systems</span><span>${icon('steel')} Mild steel fabrication</span><span>${icon('pin')} Machohalli, Bengaluru</span></div></div>
+
+  <section class="section home-products"><div class="wrap"><div class="section-head"><div>${kicker('PRODUCT RANGE')}<h2>Find the right equipment</h2><p>Compare applications and see what to include in your enquiry.</p></div>${line('View all products', catalog)}</div>
+    <div class="cards-three">${homeCards}</div>
+  </div></section>
+
+  <section class="section split-section"><div class="wrap split">
+    <div class="split-image">${visual('fabrication', {small: true})}</div>
+    <div class="split-copy">${kicker('MANUFACTURING & SITE WORK')}<h2>From drawing to fabrication</h2><p>Request a quote for mild steel assemblies, an exhaust connection or an alteration to existing equipment. Share your dimensions and installation constraints so Lotus Engineering can review the scope.</p>${line('Explore our services', '/services/')}</div>
+  </div></section>
+  ${faq(commonQuestions)}
+  ${quoteBand('Have an application or drawing?', 'Share the duty point, drawing or site details to get a project-specific quote.')}
+  `,
+});
+
+const productCrumb = [['Products', catalog]];
+sections.set(catalog, {
+  title: 'Industrial Product Catalogue', description: 'Explore centrifugal and axial fans, bag filters, roof extractors, kitchen exhaust systems, mild steel tanks and drawing-led fabrication from Lotus Engineering.',
+  active: catalog, crumbs: productCrumb,
+  body: `
+  ${intro({heading: 'Industrial products', label: 'PRODUCT CATALOGUE', copy: 'Explore Lotus Engineering’s fan, exhaust and fabrication range. Each page covers typical applications and the information needed for a quote.', crumbs: productCrumb})}
+  <section class="section catalogue"><div class="wrap">
+    <div id="product-controls" class="product-controls" hidden>
+      <div class="search-field">${icon('search')}<label class="visually-hidden" for="product-search">Search products</label><input type="search" id="product-search" maxlength="100" placeholder="Search fans, tanks, exhaust…"></div>
+      <div class="filter-row" role="group" aria-label="Filter products by category">${['All products', ...categories].map((cat, i) => `<button type="button" class="filter-button" data-filter="${i ? esc(cat) : ''}" aria-pressed="${!i}">${esc(cat)}</button>`).join('')}</div>
+      <p id="results-count" class="results-count" aria-live="polite"></p>
+    </div>
+    <div class="cards-three" id="product-results">${products.map(product => productCard(product, false, true)).join('')}</div>
+    <div id="no-products" class="empty-state" hidden><h2>No matching products</h2><p>Try a different product name or clear the filters.</p><button class="button secondary" id="clear-filters" type="button">Clear filters</button></div>
+  </div></section>
+  ${quoteBand('Need a custom specification?', 'Send your application, drawing or existing equipment details for review.')}
+  `,
+});
+
+const techTable = inputs => `<dl class="spec-list">${inputs.map(([label, text]) => `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>`;
+const fanExamples = `<section class="section duty-section"><div class="wrap">
+  <div class="section-head"><div>${kicker('QUOTED DUTY POINT EXAMPLES')}<h2>Airflow, pressure and motor size</h2><p>These past quote examples included a motor cover and top cowl. Confirm the duty, fan curve and scope for your own installation.</p></div></div>
+  <table class="duty-table"><caption class="visually-hidden">Examples of previously quoted fan duty points</caption><thead><tr><th scope="col">Motor</th><th scope="col">Airflow</th><th scope="col">Water column</th></tr></thead>
+  <tbody><tr><th scope="row">3 HP</th><td>3,500 CFM</td><td>70 mm</td></tr><tr><th scope="row">5 HP</th><td>5,600 CFM</td><td>90 mm</td></tr></tbody></table>
+  <p class="technical-source">Technical reference: <a href="https://content.greenheck.com/public/DAMProd/Original/10002/FanFundamentals.pdf">Greenheck’s introduction to fan selection ${icon('diagonal')}</a></p>
+</div></section>`;
+
+for (const product of products) {
+  const crumbs = [...productCrumb, [product.name, productPath(product)]];
+  const related = products.filter(item => item !== product).sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category)).slice(0, 2);
+  sections.set(productPath(product), {
+    title: product.title, description: product.summary + ' Request a project-specific quote from Lotus Engineering, Bengaluru.',
+    active: catalog, crumbs, product, image: product.imageMode ? undefined : product.image, questions: product.questions,
+    body: `
+      ${intro({heading: esc(product.name), label: 'PRODUCTS / ' + esc(product.category.toUpperCase()), copy: esc(product.summary), crumbs, extra: `<div class="actions">${button('Enquire about this product', quotePath(product), 'primary', 'diagonal')}${button('Compare products', catalog, 'outline')}</div>`})}
+      <section class="section product-overview"><div class="wrap split product-split"><div class="split-copy">
+        ${kicker('APPLICATION')}<h2>Where it fits</h2><p>${esc(product.introduction)}</p>
+        <div class="application"><strong>Typical applications</strong><p>${esc(product.application)}</p></div>
+        </div>
+        ${product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>` : `<figure>${visual(product.image, { small: true })}<figcaption>Illustrative image</figcaption></figure>`}
+      </div></section>
+      <section class="section specs-section" id="quote-specifications"><div class="wrap specs-grid"><div>${kicker('QUOTE CHECKLIST')}<h2>What to send us</h2><p>Send the values you know. A drawing, layout or nameplate photo can help fill in missing details.</p></div>${techTable(product.inputs)}</div></section>
+      ${product.slug === 'centrifugal-fans' ? fanExamples : ''}
+      ${faq(product.questions)}
+      <section class="section related-section"><div class="wrap"><div class="section-head"><h2>Related products</h2>${line('All products', catalog)}</div><div class="cards-two">${related.map(item => productCard(item)).join('')}</div></div></section>
+      ${quoteBand('Request a project-specific quote', 'Include quantities, site location and the application or drawings you have.', product)}
+    `,
+  });
+}
+
+const serviceCrumb = [['Services', '/services/']];
+const serviceItems = [
+  ['drawing', 'Mild steel fabrication', 'Quote for tanks, support frames, steel stands, plates and other made-to-drawing components.', 'Share the latest drawing, quantities, material grade, finish and delivery location.', productPath(products[6])],
+  ['duct', 'Exhaust connections & integration', 'Discuss fan inlet and outlet connections and how equipment interfaces with existing ducts, hoods or filters.', 'Send the layout, existing flange sizes and the equipment duty. Indicate whether supply and connection work are both needed.', productPath(products[0])],
+  ['tools', 'Site erection & alterations', 'Request a scope review for exhaust erection, stand alterations and related fit-up work.', 'Explain the required alteration, site access, work area constraints and when the site is available.', enquiry],
+];
+sections.set('/services/', {
+  title: 'MS Fabrication & Industrial Exhaust Services in Bengaluru',
+  description: 'Discuss drawing-led mild steel fabrication, exhaust connections, site erection and alterations with Lotus Engineering in Machohalli, Bengaluru.',
+  active: '/services/', crumbs: serviceCrumb, image: 'fabrication',
+  body: `
+    ${intro({heading: 'Fabrication & site services', label: 'SERVICES', copy: 'Discuss mild steel fabrication, exhaust connections or modifications to existing equipment. Start with a drawing, a layout or measurements from your site.', crumbs: serviceCrumb})}
+    <section class="section"><div class="wrap cards-three service-cards">
+      ${serviceItems.map(([ico, label, summary, requirements, href]) => `<article class="service-card">${icon(ico)}<h2>${esc(label)}</h2><p>${esc(summary)}</p><h3>What to share</h3><p>${esc(requirements)}</p>${line(href === enquiry ? 'Discuss your project' : 'Explore related products', href, 'arrow')}</article>`).join('')}
+    </div></section>
+    <section class="section process-section"><div class="wrap">${kicker('HOW TO ENQUIRE')}<h2>From requirement to quote</h2><ol class="process-steps">
+    <li><h3>Share the job</h3><p>Tell us the application, project location, required quantities and target date.</p></li>
+    <li><h3>Review the scope</h3><p>Discuss dimensions, interfaces, material, finish and which site tasks to include.</p></li>
+    <li><h3>Confirm the quote</h3><p>Check the agreed scope, schedule, delivery and any work to be handled by your site team.</p></li>
+    </ol></div></section>
+    ${quoteBand('Have a scope to discuss?', 'Send a short brief and add your drawings to the enquiry email.')}
+  `,
+});
+
+const aboutCrumb = [['About', '/about/']];
+sections.set('/about/', {
+  title: 'About Lotus Engineering in Machohalli, Bengaluru',
+  description: 'Meet Lotus Engineering, a Bengaluru manufacturer of centrifugal fans, industrial exhaust equipment and mild steel fabrication based in Machohalli.',
+  active: '/about/', crumbs: aboutCrumb, image: 'fabrication',
+  body: `
+    ${intro({heading: 'About Lotus Engineering', label: 'THE COMPANY', copy: 'A Machohalli, Bengaluru manufacturer focused on industrial air movement, exhaust equipment and mild steel fabrication.', crumbs: aboutCrumb})}
+    <section class="section"><div class="wrap split">
+      <div class="split-copy">${kicker('WHAT WE MAKE')}<h2>Airflow equipment and steel fabrication</h2>
+        <p>Lotus Engineering manufactures centrifugal and axial fans, bag filters, roof extractors and kitchen fume exhaust systems. Our fabrication work includes mild steel tanks, support structures and custom parts based on customer drawings.</p>
+        <p>Manufacturing, maintenance and engineering teams can enquire about an individual component, an exhaust connection or fabrication work for an existing site.</p>${line('Browse the product range', catalog)}
+      </div><figure>${visual('fabrication', {small: true})}<figcaption>Illustrative workshop image</figcaption></figure>
+    </div></section>
+    <section class="section specs-section"><div class="wrap specs-grid"><div>${kicker('LOCATION')}<h2>Based in Machohalli</h2><p>Contact Lotus Engineering to discuss your project or arrange a visit.</p></div><div class="address-panel">
+    ${icon('pin')}<address><strong>${company.name}</strong><br>${company.street}<br>${company.locality} – ${company.pin}<br>${company.region}, India</address>${line('Get directions', maps)}
+    </div></div></section>
+    ${quoteBand('Talk through your requirements', 'Start with the equipment, drawings or existing installation you need help with.')}
+  `,
+});
+
+const enquiryCrumb = [['Enquiries', enquiry]];
+sections.set(enquiry, {
+  title: 'Request a Quote for Industrial Fans or MS Fabrication',
+  description: 'Contact Lotus Engineering in Bengaluru. Prepare a project enquiry for centrifugal fans, industrial exhaust systems or mild steel fabrication.',
+  active: enquiry, crumbs: enquiryCrumb,
+  body: `
+    ${intro({heading: 'Request a project quote', label: 'ENQUIRIES', copy: 'Describe the equipment or work you need. The form prepares an email you can review and send to Lotus Engineering.', crumbs: enquiryCrumb})}
+    <section class="section enquiry-section"><div class="wrap enquiry-grid">
+      <div class="enquiry-card">
+        <h2>Project details</h2>
+        <p>Fields marked with an asterisk are required.</p>
+        <noscript><p>To prepare an enquiry, <a href="mailto:${company.email}">email Lotus Engineering directly</a> with the product, quantity, application and site location.</p></noscript>
+        <form id="quote-form" data-email="${company.email}" hidden>
+          <div class="form-grid">
+            <label>Your name <span>*</span><input name="name" autocomplete="name" required maxlength="100"></label>
+            <label>Company<input name="company" autocomplete="organization" maxlength="120"></label>
+            <label>Work email <span>*</span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
+            <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="35"></label>
+            <label>Product or service <span>*</span><select id="quote-product" name="product" required><option value="">Select a product or service</option>${products.map(product => `<option value="${product.slug}">${esc(product.name)}</option>`).join('')}<option value="site-services">Site erection or exhaust integration</option><option value="other">Other or unsure</option></select></label>
+            <label>Project location<input name="location" maxlength="120" placeholder="Area or city"></label>
+            <label class="full-width">Requirements <span>*</span><textarea name="requirements" rows="5" required minlength="10" maxlength="1200" aria-describedby="quote-hint" placeholder="Application, quantity, specifications and target date"></textarea></label>
+          </div>
+          <p class="form-hint" id="quote-hint">Include the application, quantity and any measurements you have. Attach drawings or photos in your email.</p>
+          <button class="button primary" type="submit">Prepare enquiry ${icon('arrow')}</button>
+        </form>
+        <div class="draft-panel" id="quote-draft" hidden>
+          <h3 tabindex="-1" id="draft-heading">Your enquiry is ready to send</h3>
+          <p>Open this draft in your email app. Attach relevant files, review the details and send it to <strong>${company.email}</strong>.</p>
+          <label for="draft-text" class="visually-hidden">Prepared enquiry text</label><textarea id="draft-text" rows="7" readonly></textarea>
+          <div class="actions"><a class="button primary" id="open-email" href="mailto:${company.email}">Open email draft ${icon('mail')}</a><button class="button secondary" id="copy-email" type="button">Copy enquiry</button></div>
+          <p class="copy-status" id="copy-status" role="status"></p>
+        </div>
+      </div>
+      <aside class="enquiry-aside"><div class="address-panel">
+        ${kicker('CONTACT LOTUS ENGINEERING')}<h2>Call or email us</h2>
+        <a class="contact-line" href="tel:${company.tel}">${icon('phone')} ${company.phone}</a>
+        <a class="contact-line" href="mailto:${company.email}">${icon('mail')} ${company.email}</a>
+        <address>${company.street}<br>${company.locality} – ${company.pin}<br>${company.region}, India</address>
+        ${line('Get directions', maps)}
+      </div><div class="quote-note"><h3>Useful attachments</h3><ul><li>Fan or motor nameplate photos</li><li>Duct layout or dimensioned drawings</li><li>Material, finish or inspection specifications</li></ul></div></aside>
+    </div></section>
+  `,
+});
+
+const organization = {
+  '@type': 'Organization', '@id': origin + '/#organization', name: company.name,
+  url: origin + '/', email: company.email, telephone: company.tel,
+  address: {'@type': 'PostalAddress', streetAddress: company.street, addressLocality: 'Bengaluru', addressRegion: company.region, postalCode: company.pin, addressCountry: 'IN'},
+};
+const schema = (path, page) => {
+  const site = {'@type': 'WebSite', '@id': origin + '/#website', name: company.name, url: origin + '/', publisher: {'@id': organization['@id']}};
+  const pageData = {
+    '@type': path === '/about/' ? 'AboutPage' : path === enquiry ? 'ContactPage' : path === catalog ? 'CollectionPage' : page.questions ? 'FAQPage' : 'WebPage',
+    '@id': origin + path + '#webpage', name: page.title, url: origin + path,
+    description: page.description, inLanguage: 'en-IN', isPartOf: {'@id': site['@id']}, about: {'@id': organization['@id']},
+  };
+  const graph = [organization, site, pageData];
+  if (page.crumbs) {
+    const breadcrumbId = origin + path + '#breadcrumb';
+    pageData.breadcrumb = {'@id': breadcrumbId};
+    graph.push({'@type': 'BreadcrumbList', '@id': breadcrumbId, itemListElement: [['Home', '/'], ...page.crumbs].map(([name, href], i) => ({'@type': 'ListItem', position: i + 1, name, item: origin + href}))});
+  }
+  if (page.questions) {
+    pageData.mainEntity = page.questions.map(([name, answer]) => ({'@type':'Question', name, acceptedAnswer:{'@type':'Answer', text:answer}}));
+  }
+  if (page.product) {
+    const p = page.product;
+    const entity = {'@type': 'Product', '@id': origin + path + '#product', name: p.name, description: p.summary, url: origin + path, category: p.category, manufacturer: {'@id': organization['@id']}};
+    graph.push(entity);
+    pageData.about = {'@id': entity['@id']};
+  }
+  if (path === catalog) {
+    pageData.mainEntity = {'@type': 'ItemList', itemListElement: products.map((p, i) => ({'@type':'ListItem', position:i + 1, name:p.name, url:origin + productPath(p)}))};
+  }
+  return JSON.stringify({'@context': 'https://schema.org', '@graph': graph}).replace(/</g, '\\u003c');
+};
+
+const render = (path, page) => {
+  const title = page.title + ' | Lotus Engineering';
+  const photo = page.image ? origin + '/assets/' + page.image + '.webp' : '';
+  return `<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(page.description)}">
+  ${noindex || page.notFound ? '<meta name="robots" content="noindex, nofollow">' : ''}
+  ${page.notFound ? '' : `<link rel="canonical" href="${esc(origin + path)}">`}
+  <meta name="theme-color" content="#10161d">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lotus Engineering">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(page.description)}">
+  <meta property="og:url" content="${esc(origin + path)}">
+  <meta property="og:locale" content="en_IN">
+  ${photo ? `<meta property="og:image" content="${esc(photo)}"><meta property="og:image:alt" content="${esc(imageAlt[page.image])}">` : ''}
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+  ${page.notFound ? '' : `<script type="application/ld+json">${schema(path, page)}</script>`}
+</head>
+<body>
+  ${header(page.active)}
+  <main id="main">${page.body}</main>
+  ${footer}
+</body>
+</html>`;
+};
+
+await rm(out, {recursive:true, force:true});
+await mkdir(out, {recursive:true});
+await cp(new URL('./web/', import.meta.url), out, {recursive:true});
+const paths = [...sections.keys()];
+for (const [path, page] of sections) {
+  const directory = join(out.pathname, path);
+  await mkdir(directory, {recursive:true});
+  await writeFile(join(directory, 'index.html'), render(path, page));
+}
+const missingPage = {
+  notFound: true,
+  title: 'Page unavailable',
+  description: 'Find your way back to Lotus Engineering’s product catalogue.',
+  body: `<section class="page-intro"><div class="wrap intro-inner"><h1>Page unavailable</h1><p>Explore the catalogue or return to the home page.</p><div class="actions">${button('Browse products', catalog)}${button('Home', '/', 'outline')}</div></div></section>`,
+};
+await writeFile(new URL('404.html', out), render('/404.html', missingPage));
+const robots = 'User-agent: *\nAllow: /\n';
+await writeFile(new URL('robots.txt', out), noindex ? robots : robots + 'Sitemap: ' + origin + '/sitemap.xml\n');
+await writeFile(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => '  <url><loc>' + esc(origin + path) + '</loc></url>').join('\n')}\n</urlset>\n`);
+console.log('Built ' + paths.length + ' pages.');
