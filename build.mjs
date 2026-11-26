@@ -43,7 +43,11 @@ const button = (label, link, style = 'primary', iconName = 'arrow') => `<a class
 const kicker = label => `<p class="kicker">${label}</p>`;
 const sections = new Map();
 const imageAlt = { fan: 'Illustration of a centrifugal exhaust fan in a steel scroll housing', duct: 'Illustrative industrial steel duct installation', fabrication: 'Illustrative welding work on a steel assembly' };
-const visual = (image, opts = {}) => `<img class="${opts.className || ''}" src="/assets/${image}${opts.small ? '-small' : ''}.webp" alt="${opts.alt ?? imageAlt[image]}" width="${opts.small ? 720 : 1440}" height="${opts.small ? 480 : 960}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const visual = (image, opts = {}) => {
+  const assets = '/assets/' + image;
+  const responsiveSources = opts.sizes ? ` srcset="${assets}-small.webp 720w, ${assets}.webp 1440w" sizes="${opts.sizes}"` : '';
+  return `<img class="${opts.className || ''}" src="${assets}${opts.small ? '-small' : ''}.webp"${responsiveSources} alt="${opts.alt ?? imageAlt[image]}" width="${opts.small ? 720 : 1440}" height="${opts.small ? 480 : 960}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+};
 const header = active => `<a href="#main" class="skip">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">${brand}
   <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>${icon('menu')}<span>Menu</span></button>
@@ -89,7 +93,7 @@ sections.set('/', {
   questions: commonQuestions,
   body: `
   <section class="hero">
-    ${visual('fan', { className: 'hero-image', eager: true })}
+    ${visual('fan', { className: 'hero-image', eager: true, sizes: '(max-width: 660px) 100vw, (max-width: 850px) 82vw, 70vw' })}
     <div class="hero-fade"></div>
     <div class="wrap hero-inner"><div class="hero-copy">
       ${kicker('INDUSTRIAL MANUFACTURING · BENGALURU')}
