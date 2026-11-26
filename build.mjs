@@ -30,7 +30,7 @@ const svgPaths = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
 };
 const icon = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgPaths[name]}</svg>`;
-const brand = `<a class="brand" href="/" aria-label="Lotus Engineering home"><span class="brand-mark"><img src="/assets/mark.svg" alt="" width="42" height="42"></span><span>LOTUS<span>ENGINEERING</span></span></a>`;
+const footerBrand = `<a class="brand" href="/" aria-label="Lotus Engineering home"><span class="brand-mark"><img src="/assets/mark.svg" alt="" width="42" height="42"></span><span>LOTUS<span>ENGINEERING</span></span></a>`;
 const nav = [
   ['Home', '/'],
   ['Products', catalog],
@@ -45,14 +45,14 @@ const sections = new Map();
 const imageAlt = { fan: 'Illustration of a centrifugal exhaust fan in a steel scroll housing', duct: 'Illustrative industrial steel duct installation', fabrication: 'Illustrative welding work on a steel assembly' };
 const visual = (image, opts = {}) => `<img class="${opts.className || ''}" src="/assets/${image}${opts.small ? '-small' : ''}.webp" alt="${opts.alt ?? imageAlt[image]}" width="${opts.small ? 720 : 1440}" height="${opts.small ? 480 : 960}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 const header = active => `<a href="#main" class="skip">Skip to content</a>
-<header class="site-header"><div class="wrap header-inner">${brand}
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="Lotus Engineering home">${esc(company.name)}</a>
   <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>${icon('menu')}<span>Menu</span></button>
   <nav class="main-nav" id="main-nav" aria-label="Main navigation">${nav.map(([name, href]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
   ${button('Request a quote', enquiry, 'primary header-quote', 'diagonal')}
 </div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
-    <div>${brand}<p>Industrial airflow equipment and mild steel fabrication in Bengaluru.</p></div>
+    <div>${footerBrand}<p>Industrial airflow equipment and mild steel fabrication in Bengaluru.</p></div>
     <div><h2>Explore</h2>${nav.slice(1).map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}</div>
     <div><h2>Products</h2><a href="${productPath(products[0])}">Centrifugal fans</a><a href="${productPath(products[2])}">Bag filters</a><a href="${productPath(products[5])}">Mild steel tanks</a><a href="${catalog}">All products</a></div>
     <div><h2>Get in touch</h2><address><a href="tel:${company.tel}">${company.phone}</a><a href="mailto:${company.email}">${company.email}</a><a href="${maps}">Machohalli, Bengaluru 560091 ${icon('diagonal')}</a></address></div>

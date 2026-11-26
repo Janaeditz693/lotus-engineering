@@ -49,6 +49,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .site-header { position: relative; z-index: 2; background: var(--dark); color: white; border-bottom: 1px solid #2b333a; }
 .header-inner { min-height: 80px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; }
 .brand { gap: 11px; display: inline-flex; align-items: center; width: max-content; text-decoration: none; color: #fff; font-size: 1.04rem; font-weight: 800; letter-spacing: .16em; line-height: 1.03; }
+.site-header .brand { letter-spacing: .02em; }
 .brand-mark { width: 42px; height: 42px; flex: none; }
 .brand > span:last-child > span { display: block; color: #b7c1c8; font-size: .607rem; letter-spacing: .22em; margin-top: 4px; }
 .main-nav { display: flex; align-self: stretch; align-items: stretch; gap: clamp(16px, 2.55vw, 39px); }
