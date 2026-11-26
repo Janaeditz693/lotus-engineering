@@ -92,16 +92,22 @@ sections.set('/', {
   image: 'fan',
   questions: commonQuestions,
   body: `
-  <section class="hero">
-    ${visual('fan', { className: 'hero-image', eager: true, sizes: '(max-width: 660px) 100vw, (max-width: 850px) 82vw, 70vw' })}
-    <div class="hero-fade"></div>
-    <div class="wrap hero-inner"><div class="hero-copy">
-      ${kicker('INDUSTRIAL MANUFACTURING · BENGALURU')}
-      <h1>Industrial airflow.<br><em>Precision fabrication.</em></h1>
-      <p>Lotus Engineering manufactures centrifugal fans, industrial exhaust equipment and custom mild steel parts for manufacturing and engineering projects.</p>
-      <div class="actions">${button('Explore products', catalog)}${button('Request a quote', enquiry, 'outline', 'diagonal')}</div>
-    </div></div>
-    <div class="wrap hero-caption"><span>ILLUSTRATIVE EQUIPMENT IMAGE</span></div>
+  <section class="hero" aria-labelledby="home-heading">
+    <div class="wrap hero-inner">
+      <h1 id="home-heading"><span>Industrial<br> airflow.</span> <span>Precision<br> fabrication.</span></h1>
+      <div class="hero-copy">
+        ${kicker('INDUSTRIAL MANUFACTURING · BENGALURU')}
+        <p>Lotus Engineering makes centrifugal fans, industrial exhaust systems and custom mild steel parts for manufacturing facilities.</p>
+      </div>
+      <div class="actions hero-actions">
+        ${button('Request a quote', enquiry, 'primary hero-quote', 'diagonal')}
+        ${line('Explore products', catalog, 'arrow')}
+      </div>
+      <figure class="hero-equipment">
+        ${visual('fan-cutout', { eager: true, sizes: '(max-width: 660px) 92vw, (max-width: 1366px) 40vw, 500px', alt: 'Illustration of a steel centrifugal exhaust fan and motor assembly' })}
+        <figcaption>Illustrative centrifugal exhaust fan</figcaption>
+      </figure>
+    </div>
   </section>
   <div class="capability-bar"><div class="wrap capability-inner"><span>${icon('fan')} Centrifugal &amp; axial fans</span><span>${icon('duct')} Industrial exhaust systems</span><span>${icon('steel')} Mild steel fabrication</span><span>${icon('pin')} Machohalli, Bengaluru</span></div></div>
 
