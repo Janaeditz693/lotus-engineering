@@ -319,6 +319,7 @@ const render = (path, page) => {
   <meta name="description" content="${esc(page.description)}">
   ${noindex || page.notFound ? '<meta name="robots" content="noindex, nofollow">' : ''}
   ${page.notFound ? '' : `<link rel="canonical" href="${esc(origin + path)}">`}
+  ${path === '/' && origin === 'https://lotus-engineering.vercel.app' ? '<meta name="google-site-verification" content="jznYEGG9kk0uZKgHmG3Yo2PD54LyX7ceNhM5JTMgX70">' : ''}
   <meta name="theme-color" content="#10161d">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lotus Engineering">
