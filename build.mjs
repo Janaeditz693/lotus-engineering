@@ -2,8 +2,14 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { categories, commonQuestions, company, products } from './catalog.mjs';
 
-const origin = process.env.LOTUS_SITE_ORIGIN || 'https://lotus-engineering.woollycamellia128.chatgpt.site';
-const noindex = process.env.LOTUS_SITE_INDEXING !== 'enabled';
+const vercelEnvironment = process.env.VERCEL_ENV;
+const vercelProductionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'lotus-engineering.vercel.app';
+const defaultOrigin = vercelEnvironment
+  ? 'https://' + vercelProductionHost
+  : 'https://lotus-engineering.woollycamellia128.chatgpt.site';
+const origin = process.env.LOTUS_SITE_ORIGIN || defaultOrigin;
+const indexing = process.env.LOTUS_SITE_INDEXING ?? (vercelEnvironment === 'production' ? 'enabled' : 'disabled');
+const noindex = (Boolean(vercelEnvironment) && vercelEnvironment !== 'production') || indexing !== 'enabled';
 const out = new URL('./dist/', import.meta.url);
 const catalog = '/products/';
 const enquiry = '/enquiries/';
