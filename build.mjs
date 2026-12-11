@@ -200,18 +200,23 @@ sections.set('/services/', {
 
 const aboutCrumb = [['About', '/about/']];
 sections.set('/about/', {
-  title: 'About Lotus Engineering in Machohalli, Bengaluru',
-  description: 'Meet Lotus Engineering, a Bengaluru manufacturer of centrifugal fans, industrial exhaust equipment and mild steel fabrication based in Machohalli.',
+  title: 'MS Fabricators in Bangalore | Machohalli',
+  description: 'Established in 2008, Lotus Engineering is a mild steel fabricator in Machohalli, Bangalore, making industrial blowers, exhaust systems and custom steel parts.',
   active: '/about/', crumbs: aboutCrumb, image: 'fabrication',
   body: `
-    ${intro({heading: 'About Lotus Engineering', label: 'THE COMPANY', copy: 'A Machohalli, Bengaluru manufacturer focused on industrial air movement, exhaust equipment and mild steel fabrication.', crumbs: aboutCrumb})}
+    ${intro({heading: 'About Lotus Engineering', label: 'THE COMPANY', copy: 'Established in 2008, Lotus Engineering provides mild steel (MS) fabrication and industrial airflow equipment from Machohalli, off Magadi Main Road in Bangalore.', crumbs: aboutCrumb})}
     <section class="section"><div class="wrap split">
       <div class="split-copy">${kicker('WHAT WE MAKE')}<h2>Airflow equipment and steel fabrication</h2>
-        <p>Lotus Engineering manufactures centrifugal and axial fans, bag filters, industrial dust collectors, roof extractors and kitchen fume exhaust systems. Our fabrication work includes mild steel tanks, support structures and custom parts based on customer drawings.</p>
+        <p>Our mild steel fabrication work includes tanks, support structures and custom parts made to customer drawings. We also manufacture industrial blowers, centrifugal and axial fans, bag filters, dust collectors, roof extractors and kitchen fume exhaust systems.</p>
+        <p>Our wider business categories include machinery manufacturing, commercial chimney manufacturing, construction material supply and drilling machine sales.</p>
         <p>Manufacturing, maintenance and engineering teams can enquire about an individual component, an exhaust connection or fabrication work for an existing site.</p>${line('Browse the product range', catalog)}
       </div><figure>${visual('fabrication', {small: true})}<figcaption>Illustrative workshop image</figcaption></figure>
     </div></section>
-    <section class="section specs-section"><div class="wrap specs-grid"><div>${kicker('LOCATION')}<h2>Based in Machohalli</h2><p>Contact Lotus Engineering to discuss your project or arrange a visit.</p></div><div class="address-panel">
+    <section class="section"><div class="wrap specs-grid">
+      <div><h2>Serving customers across Bangalore</h2></div>
+      <div><p>From our workshop in Machohalli, we serve customers in the surrounding area and across Bangalore. Our team works with customers to understand their requirements, from a replacement blower to a custom fabrication project. Customer satisfaction guides how we work, and we aim to expand our product and service range as we serve more clients.</p></div>
+    </div></section>
+    <section class="section specs-section"><div class="wrap specs-grid"><div>${kicker('LOCATION')}<h2>Visit our Machohalli workshop</h2><p>Find us near Sai Baba Temple in Annapoorneshwari Industrial Estate. Reach Kachohalli Main Road from Magadi Main Road in west Bengaluru. Contact us to discuss your project or arrange a visit.</p></div><div class="address-panel">
     ${icon('pin')}<address><strong>${company.name}</strong><br>${company.street}<br>${company.locality} – ${company.pin}<br>${company.region}, India</address>
     <div class="actions">${line('Get directions', maps)}${line('View on Justdial', company.justdial)}</div>
     </div></div></section>
