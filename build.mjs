@@ -75,7 +75,7 @@ const productCard = (product, useImage = false, search = false) => `<article cla
 </article>`;
 const homeTiles = [
   [products[0], 'Air movement', 'Centrifugal fans', 'Choose a fan around the airflow and pressure your system needs.'],
-  [products[3], 'Exhaust & filtration', 'Exhaust & filtration', 'Explore roof extractors, bag filters and kitchen fume exhaust systems.'],
+  [products[3], 'Exhaust & filtration', 'Exhaust & filtration', 'Explore roof extractors, bag filters, dust collectors and kitchen fume exhaust systems.'],
   [products[6], 'Drawing-led manufacturing', 'MS fabrication', 'Enquire about mild steel tanks, stands, supports and made-to-drawing parts.'],
 ];
 const homeCards = homeTiles.map(([product, label, heading, copy], i) => {
@@ -207,12 +207,13 @@ sections.set('/about/', {
     ${intro({heading: 'About Lotus Engineering', label: 'THE COMPANY', copy: 'A Machohalli, Bengaluru manufacturer focused on industrial air movement, exhaust equipment and mild steel fabrication.', crumbs: aboutCrumb})}
     <section class="section"><div class="wrap split">
       <div class="split-copy">${kicker('WHAT WE MAKE')}<h2>Airflow equipment and steel fabrication</h2>
-        <p>Lotus Engineering manufactures centrifugal and axial fans, bag filters, roof extractors and kitchen fume exhaust systems. Our fabrication work includes mild steel tanks, support structures and custom parts based on customer drawings.</p>
+        <p>Lotus Engineering manufactures centrifugal and axial fans, bag filters, industrial dust collectors, roof extractors and kitchen fume exhaust systems. Our fabrication work includes mild steel tanks, support structures and custom parts based on customer drawings.</p>
         <p>Manufacturing, maintenance and engineering teams can enquire about an individual component, an exhaust connection or fabrication work for an existing site.</p>${line('Browse the product range', catalog)}
       </div><figure>${visual('fabrication', {small: true})}<figcaption>Illustrative workshop image</figcaption></figure>
     </div></section>
     <section class="section specs-section"><div class="wrap specs-grid"><div>${kicker('LOCATION')}<h2>Based in Machohalli</h2><p>Contact Lotus Engineering to discuss your project or arrange a visit.</p></div><div class="address-panel">
-    ${icon('pin')}<address><strong>${company.name}</strong><br>${company.street}<br>${company.locality} – ${company.pin}<br>${company.region}, India</address>${line('Get directions', maps)}
+    ${icon('pin')}<address><strong>${company.name}</strong><br>${company.street}<br>${company.locality} – ${company.pin}<br>${company.region}, India</address>
+    <div class="actions">${line('Get directions', maps)}${line('View on Justdial', company.justdial)}</div>
     </div></div></section>
     ${quoteBand('Talk through your requirements', 'Start with the equipment, drawings or existing installation you need help with.')}
   `,
@@ -264,7 +265,7 @@ sections.set(enquiry, {
 
 const organization = {
   '@type': 'Organization', '@id': origin + '/#organization', name: company.name,
-  url: origin + '/', email: company.email, telephone: company.tel,
+  url: origin + '/', email: company.email, telephone: company.tel, sameAs: [company.justdial],
   address: {'@type': 'PostalAddress', streetAddress: company.street, addressLocality: 'Bengaluru', addressRegion: company.region, postalCode: company.pin, addressCountry: 'IN'},
 };
 const schema = (path, page) => {

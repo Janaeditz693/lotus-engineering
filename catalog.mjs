@@ -3,10 +3,11 @@ export const company = {
   phone: '+91 98802 66497',
   tel: '+919880266497',
   email: 'lotusengineering04@gmail.com',
-  street: 'Flat No. 90, Kachohalli Main Road, near Saibaba Temple, Annapoorneshwari Industrial Estate',
+  street: 'No. 90, Kachohalli Main Road, Annapoorneshwari Industrial Estate, near Sai Baba Temple',
   locality: 'Machohalli Village, Bengaluru',
   region: 'Karnataka',
   pin: '560091',
+  justdial: 'https://www.justdial.com/Bangalore/Lotus-Engineering-Near-Sai-Baba-Temple-Magadi-Main-Road-Machohalli/080PXX80-XX80-140901130708-Y7N8_BZDET',
 };
 
 export const categories = ['Air movement', 'Exhaust & filtration', 'MS fabrication'];
@@ -132,10 +133,26 @@ export const products = [
       ['Can I discuss an alteration to an existing stand or connection?', 'Include photos, the existing dimensions, the required alteration and site access details so the work can be scoped.'],
     ],
   },
+  {
+    slug: 'dust-collectors', name: 'Industrial dust collectors', category: 'Exhaust & filtration', icon: 'filter', imageMode: 'diagram',
+    title: 'Industrial Dust Collectors in Bengaluru',
+    summary: 'Mild steel dust collection equipment for industrial extraction enquiries.',
+    application: 'Collecting dust from process equipment or workshop extraction points.',
+    introduction: 'The Lotus Engineering catalogue on Justdial lists a mild steel dust collector with an 80 L collection capacity and a 2.2 kW motor. Share your process details to confirm the configuration for your application.',
+    inputs: [
+      ['Dust source', 'Process, dust type and the number of extraction points.'],
+      ['Airflow and ducting', 'Required airflow, duct layout and system resistance if known.'],
+      ['Collection and access', 'Required collection capacity, available space and access for emptying the unit.'],
+    ],
+    questions: [
+      ['What are the specifications of the listed Lotus Engineering dust collector?', 'The Justdial listing shows mild steel construction, 80 L collection capacity and 2.2 kW power for the listed unit. Confirm the configuration with Lotus Engineering when enquiring.'],
+      ['Can I enquire about a dust collector for an existing extraction system?', 'Yes. Share the current duct layout, pickup points, available space and the process that generates dust.'],
+    ],
+  },
 ];
 
 export const commonQuestions = [
-  ['What does Lotus Engineering manufacture?', 'Lotus Engineering manufactures centrifugal fans, axial flow fans, bag filters, roof extractors and kitchen fume exhaust systems, and takes on mild steel fabrication such as tanks and drawing-led components.'],
+  ['What does Lotus Engineering manufacture?', 'Lotus Engineering manufactures centrifugal fans, axial flow fans, bag filters, industrial dust collectors, roof extractors and kitchen fume exhaust systems. It also takes on mild steel fabrication such as tanks and drawing-led components.'],
   ['What should I include in a quote request?', 'Include the product or service, application, quantity and delivery location. For airflow equipment, share airflow and static pressure if available. For fabrication, send a dimensioned drawing, material and finish requirements.'],
-  ['Where is Lotus Engineering located?', 'Lotus Engineering is in Machohalli Village, Bengaluru, Karnataka 560091, at Annapoorneshwari Industrial Estate on Kachohalli Main Road near Saibaba Temple.'],
+  ['Where is Lotus Engineering located?', 'Lotus Engineering is at No. 90, Annapoorneshwari Industrial Estate, Kachohalli Main Road, near Sai Baba Temple in Machohalli Village, Bengaluru 560091.'],
 ];
