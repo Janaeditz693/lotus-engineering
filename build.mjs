@@ -90,15 +90,21 @@ const productCard = (product, useImage = false, search = false) => `<article cla
   <h3><a href="${productPath(product)}">${esc(product.name)}</a></h3><p>${esc(product.summary)}</p>
   ${line('View details', productPath(product), 'arrow')}</div>
 </article>`;
+const productPhotos = {
+  'axial-flow-fans': { width: 960, height: 760, caption: 'Lotus Engineering axial flow fans' },
+  'industrial-scrubbers': { width: 640, height: 960, caption: 'Lotus Engineering industrial scrubber' },
+};
 const homeTiles = [
-  [products[0], 'Air movement', 'Centrifugal fans', 'Choose a fan around the airflow and pressure your system needs.'],
-  [products[3], 'Exhaust & filtration', 'Exhaust & filtration', 'Explore roof extractors, bag filters, dust collectors and kitchen fume exhaust systems.'],
-  [products[6], 'Drawing-led manufacturing', 'MS fabrication', 'Enquire about mild steel tanks, stands, supports and made-to-drawing parts.'],
+  ['centrifugal-fans', 'Centrifugal fans', 'Choose a fan around the airflow and pressure your system needs.', 'Explore fans'],
+  ['axial-flow-fans', 'Axial Flow Fans', 'Air movement for general ventilation and short duct runs.', 'Explore axial fans'],
+  ['industrial-scrubbers', 'Industrial Scrubbers', 'Scrubber fabrication for ducted industrial exhaust projects.', 'Explore scrubbers'],
 ];
-const homeCards = homeTiles.map(([product, label, heading, copy], i) => {
-  const href = i === 0 ? productPath(product) : catalog + '?category=' + encodeURIComponent(product.category);
-  return `<article class="product-card home-card"><a class="card-media${product.image === fanFront ? ' fan-card-media' : ''}" tabindex="-1" aria-hidden="true" href="${href}">${visual(product.image, {small: true, alt: ''})}</a><div class="product-card-body">
-  <p class="card-kind">${icon(product.icon)} ${label}</p><h3><a href="${href}">${heading}</a></h3><p>${copy}</p>${line('Explore ' + (i === 0 ? 'fans' : i === 1 ? 'systems' : 'fabrication'), href, 'arrow')}
+const homeCards = homeTiles.map(([slug, heading, copy, action]) => {
+  const product = products.find(item => item.slug === slug);
+  const href = productPath(product);
+  const photo = productPhotos[slug] ?? {small: true};
+  return `<article class="product-card home-card"><a class="card-media cutout-card-media" tabindex="-1" aria-hidden="true" href="${href}">${visual(product.image, {...photo, alt: ''})}</a><div class="product-card-body">
+  <p class="card-kind">${icon(product.icon)} ${esc(product.category)}</p><h3><a href="${href}">${heading}</a></h3><p>${copy}</p>${line(action, href, 'arrow')}
   </div></article>`;
 }).join('');
 
@@ -194,10 +200,6 @@ const fanGallery = `<section class="section fan-gallery" aria-labelledby="fan-ga
     `<figure>${visual(image, {width, height, alt})}<figcaption>${caption}</figcaption></figure>`
   ).join('')}</div>
 </div></section>`;
-const productPhotos = {
-  'axial-flow-fans': { width: 960, height: 760, caption: 'Lotus Engineering axial flow fans' },
-  'industrial-scrubbers': { width: 640, height: 960, caption: 'Lotus Engineering industrial scrubber' },
-};
 const scrubberDetails = [
   { image: 'lotus-scrubber-outlet', width: 720, height: 960, alt: 'Upper scrubber housing with a curved outlet and rectangular duct flange', caption: 'Upper outlet and duct flange' },
   { image: 'lotus-scrubber-piping', width: 960, height: 822, alt: 'Lower scrubber housing with white piping and a red-handled valve', caption: 'Lower piping and valve' },

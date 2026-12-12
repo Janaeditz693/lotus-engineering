@@ -105,11 +105,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .split-image img, figure img { width: 100%; border-radius: var(--radius); aspect-ratio: 1.65; object-fit: cover; }
 .fan-viewer h2 { font-size: clamp(1.45rem, 2vw, 2rem); }
 .fan-viewer p:not(.visually-hidden) { color: var(--muted); font-size: .875rem; margin-top: 8px; }
-.fan-card-media, .fan-viewer-stage, .fan-gallery-grid img, .product-photo img { background: #e3e8eb; }
+.cutout-card-media, .fan-viewer-stage, .fan-gallery-grid img, .product-photo img { background: #e3e8eb; }
 .product-photo img { aspect-ratio: 4 / 3; object-fit: contain; padding: clamp(10px, 2vw, 24px); }
 .product-photo figcaption { font-size: .875rem; }
 .scrubber-gallery { padding-block-start: 0; }
-.fan-card-media img { object-fit: contain; object-position: center; padding: 10px; }
+.cutout-card-media img { object-fit: contain; object-position: center; padding: 10px; }
 .fan-viewer-stage { aspect-ratio: 4 / 3; margin-block: 12px; overflow: hidden; border-radius: var(--radius); }
 .fan-viewer-stage[tabindex] { cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; }
 .fan-viewer-stage.is-dragging { cursor: grabbing; }
