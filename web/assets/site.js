@@ -74,6 +74,60 @@ if (controls) {
   controls.hidden = false;
 }
 
+const fanViewer = document.querySelector('#fan-viewer');
+if (fanViewer) {
+  const stage = fanViewer.querySelector('.fan-viewer-stage');
+  const frames = [...stage.children];
+  const angleControls = fanViewer.querySelector('.fan-viewer-controls');
+  const angles = [...angleControls.querySelectorAll('button')];
+  const status = fanViewer.querySelector('[role="status"]');
+  let active = 0;
+  let drag = null;
+
+  const showAngle = index => {
+    const next = (index + frames.length) % frames.length;
+    if (next === active) return;
+    frames[active].hidden = true;
+    angles[active].setAttribute('aria-pressed', 'false');
+    frames[next].hidden = false;
+    angles[next].setAttribute('aria-pressed', 'true');
+    status.textContent = `${angles[next].textContent} view, ${next + 1} of ${frames.length}`;
+    active = next;
+  };
+
+  angles.forEach((button, index) => button.addEventListener('click', () => showAngle(index)));
+  stage.tabIndex = 0;
+  stage.setAttribute('role', 'group');
+  stage.setAttribute('aria-label', 'Blower photo');
+  stage.setAttribute('aria-describedby', 'fan-viewer-help');
+  stage.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showAngle(active + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+  stage.addEventListener('dragstart', event => event.preventDefault());
+  stage.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add('is-dragging');
+    drag = { id: event.pointerId, x: event.clientX, step: Math.max(40, stage.clientWidth / 5) };
+  });
+  stage.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const steps = Math.trunc((event.clientX - drag.x) / drag.step);
+    if (!steps) return;
+    showAngle(active - steps % frames.length);
+    drag.x += steps * drag.step;
+  });
+  stage.addEventListener('lostpointercapture', event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    stage.classList.remove('is-dragging');
+  });
+  fanViewer.querySelector('#fan-viewer-help').hidden = false;
+  angleControls.hidden = false;
+}
+
 const form = document.querySelector('#quote-form');
 if (form) {
   const selection = document.querySelector('#quote-product');

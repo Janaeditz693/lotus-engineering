@@ -61,7 +61,7 @@ const visual = (image, opts = {}) => {
   const width = opts.width ?? (opts.small ? 720 : fullWidth);
   const height = opts.height ?? (opts.small ? (image === fanFront ? 540 : 480) : 960);
   const responsiveSources = opts.sizes ? ` srcset="${assets}-small.webp 720w, ${assets}.webp ${opts.width ?? fullWidth}w" sizes="${opts.sizes}"` : '';
-  return `<img class="${opts.className || ''}" src="${assets}${opts.small ? '-small' : ''}.webp"${responsiveSources} alt="${esc(opts.alt ?? imageAlt[image])}" width="${width}" height="${height}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  return `<img class="${opts.className || ''}" src="${assets}${opts.small ? '-small' : ''}.webp"${responsiveSources} alt="${esc(opts.alt ?? imageAlt[image])}" width="${width}" height="${height}" ${opts.eager ? 'fetchpriority="high"' : `loading="${opts.loading ?? 'lazy'}"`} decoding="async">`;
 };
 const header = active => `<a href="#main" class="skip">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">${brand}
@@ -117,6 +117,7 @@ sections.set('/', {
       <div class="actions hero-actions">
         ${button('Request a quote', enquiry, 'primary hero-quote', 'diagonal')}
         ${line('Explore products', catalog, 'arrow')}
+        <a class="text-link" href="${catalog}centrifugal-fans/#fan-viewer">View fan from different angles</a>
       </div>
       <figure class="hero-equipment">
         ${visual('lotus-centrifugal-fan-hero', {
@@ -164,6 +165,25 @@ sections.set(catalog, {
 });
 
 const techTable = inputs => `<dl class="spec-list">${inputs.map(([label, text]) => `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>`;
+const fanAngles = [
+  { label: 'Front', image: fanFront, small: true, alt: imageAlt[fanFront] },
+  { label: 'Casing side', image: 'lotus-centrifugal-fan-casing-side', alt: 'Side profile of the blower scroll casing, inlet flange and base' },
+  { label: 'Belt guard', image: 'lotus-centrifugal-fan-belt-guard', alt: 'Drive side of the blower with a yellow mesh belt guard' },
+  { label: 'Motor side', image: 'lotus-centrifugal-fan-motor-side', alt: 'View of the blower housing alongside the electric motor and belt cover' },
+];
+const fanViewer = `<section id="fan-viewer" class="fan-viewer" aria-labelledby="fan-viewer-title">
+  <h2 id="fan-viewer-title">Explore the blower</h2>
+  <p id="fan-viewer-help" hidden>Drag or swipe the photo, or choose an angle below. Use the arrow keys when the photo is focused.</p>
+  <div class="fan-viewer-stage">
+    ${fanAngles.map(({image, small, alt}, index) => `<div class="fan-viewer-frame"${index ? ' hidden' : ''}>
+      ${visual(image, {small, alt, width: 720, height: small ? 540 : 960, loading: 'eager'})}
+    </div>`).join('')}
+  </div>
+  <div class="fan-viewer-controls" role="group" aria-label="Select a viewing angle" hidden>
+    ${fanAngles.map(({label}, index) => `<button type="button" aria-pressed="${index === 0}">${label}</button>`).join('')}
+  </div>
+  <p class="visually-hidden" role="status"></p>
+</section>`;
 const fanDetails = [
   { image: 'lotus-centrifugal-fan-belt-guard', width: 720, height: 960, alt: 'Side view of the blower with a yellow mesh belt guard', caption: 'Belt drive and mesh guard' },
   { image: 'lotus-centrifugal-fan-motor', width: 960, height: 720, alt: 'Electric motor bolted to the blower mounting frame', caption: 'Motor and mounting frame' },
@@ -195,7 +215,7 @@ for (const product of products) {
         ${kicker('APPLICATION')}<h2>Where it fits</h2><p>${esc(product.introduction)}</p>
         <div class="application"><strong>Typical applications</strong><p>${esc(product.application)}</p></div>
         </div>
-        ${product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>` : `<figure>${visual(product.image, { small: true, className: isCentrifugalFan ? 'fan-photo' : '' })}<figcaption>${isCentrifugalFan ? 'Front view of a Lotus Engineering centrifugal blower' : 'Illustrative image'}</figcaption></figure>`}
+        ${isCentrifugalFan ? fanViewer : product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>` : `<figure>${visual(product.image, { small: true })}<figcaption>Illustrative image</figcaption></figure>`}
       </div></section>
       ${isCentrifugalFan ? fanGallery : ''}
       <section class="section specs-section" id="quote-specifications"><div class="wrap specs-grid"><div>${kicker('QUOTE CHECKLIST')}<h2>What to send us</h2><p>Send the values you know. A drawing, layout or nameplate photo can help fill in missing details.</p></div>${techTable(product.inputs)}</div></section>
