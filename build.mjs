@@ -48,11 +48,20 @@ const line = (label, link, iconName = 'diagonal') => `<a class="text-link" href=
 const button = (label, link, style = 'primary', iconName = 'arrow') => `<a class="button ${style}" href="${link}">${label} ${icon(iconName)}</a>`;
 const kicker = label => `<p class="kicker">${label}</p>`;
 const sections = new Map();
-const imageAlt = { fan: 'Illustration of a centrifugal exhaust fan in a steel scroll housing', duct: 'Illustrative industrial steel duct installation', fabrication: 'Illustrative welding work on a steel assembly' };
+const fanFront = 'lotus-centrifugal-fan-front';
+const imageAlt = {
+  [fanFront]: 'Front view of a Lotus Engineering centrifugal blower with a circular inlet and rectangular outlet',
+  fan: 'Illustration of a centrifugal exhaust fan in a steel scroll housing',
+  duct: 'Illustrative industrial steel duct installation',
+  fabrication: 'Illustrative welding work on a steel assembly',
+};
 const visual = (image, opts = {}) => {
   const assets = '/assets/' + image;
-  const responsiveSources = opts.sizes ? ` srcset="${assets}-small.webp 720w, ${assets}.webp 1440w" sizes="${opts.sizes}"` : '';
-  return `<img class="${opts.className || ''}" src="${assets}${opts.small ? '-small' : ''}.webp"${responsiveSources} alt="${opts.alt ?? imageAlt[image]}" width="${opts.small ? 720 : 1440}" height="${opts.small ? 480 : 960}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const fullWidth = image === fanFront ? 1280 : 1440;
+  const width = opts.width ?? (opts.small ? 720 : fullWidth);
+  const height = opts.height ?? (opts.small ? (image === fanFront ? 540 : 480) : 960);
+  const responsiveSources = opts.sizes ? ` srcset="${assets}-small.webp 720w, ${assets}.webp ${fullWidth}w" sizes="${opts.sizes}"` : '';
+  return `<img class="${opts.className || ''}" src="${assets}${opts.small ? '-small' : ''}.webp"${responsiveSources} alt="${esc(opts.alt ?? imageAlt[image])}" width="${width}" height="${height}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 };
 const header = active => `<a href="#main" class="skip">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">${brand}
@@ -67,7 +76,7 @@ const footer = `<footer class="site-footer"><div class="wrap">
     <div><h2>Products</h2><a href="${productPath(products[0])}">Centrifugal fans</a><a href="${productPath(products[2])}">Bag filters</a><a href="${productPath(products[5])}">Mild steel tanks</a><a href="${catalog}">All products</a></div>
     <div><h2>Get in touch</h2><address><a href="tel:${company.tel}">${company.phone}</a><a href="mailto:${company.email}">${company.email}</a><a href="${maps}">Machohalli, Bengaluru 560091 ${icon('diagonal')}</a></address></div>
   </div>
-  <div class="footer-bottom"><span>© 2026 Lotus Engineering</span><span>Images are illustrative.</span></div>
+  <div class="footer-bottom"><span>© 2026 Lotus Engineering</span><span>Some images are illustrative.</span></div>
 </div></footer>`;
 const breadcrumbs = crumbs => `<nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="/">Home</a></li>${crumbs.map(([name, path], i) => `<li>${icon('chevron')}${i === crumbs.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${path}">${esc(name)}</a>`}</li>`).join('')}</ol></nav>`;
 const intro = ({ heading, label, copy, crumbs, extra = '' }) => `<section class="page-intro"><div class="wrap">${breadcrumbs(crumbs)}<div class="intro-inner">${kicker(label)}<h1>${heading}</h1><p>${copy}</p>${extra}</div></div></section>`;
@@ -95,7 +104,7 @@ sections.set('/', {
   title: 'Industrial Fans & MS Fabrication in Bengaluru',
   description: 'Lotus Engineering manufactures centrifugal fans, industrial exhaust equipment and custom mild steel fabrication in Machohalli, Bengaluru. Browse products and request a quote.',
   active: '/',
-  image: 'fan',
+  image: fanFront,
   questions: commonQuestions,
   body: `
   <section class="hero" aria-labelledby="home-heading">
@@ -110,8 +119,8 @@ sections.set('/', {
         ${line('Explore products', catalog, 'arrow')}
       </div>
       <figure class="hero-equipment">
-        ${visual('fan-cutout', { eager: true, sizes: '(max-width: 660px) 92vw, (max-width: 1366px) 40vw, 500px', alt: 'Illustration of a steel centrifugal exhaust fan and motor assembly' })}
-        <figcaption>Illustrative centrifugal exhaust fan</figcaption>
+        ${visual(fanFront, { eager: true, sizes: '(max-width: 540px) 92vw, (max-width: 660px) 500px, (max-width: 1366px) 38vw, 500px' })}
+        <figcaption>Centrifugal blower at the Lotus Engineering workshop</figcaption>
       </figure>
     </div>
   </section>
@@ -150,6 +159,17 @@ sections.set(catalog, {
 });
 
 const techTable = inputs => `<dl class="spec-list">${inputs.map(([label, text]) => `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>`;
+const fanDetails = [
+  { image: 'lotus-centrifugal-fan-belt-guard', width: 720, height: 960, alt: 'Side view of the blower with a yellow mesh belt guard', caption: 'Belt drive and mesh guard' },
+  { image: 'lotus-centrifugal-fan-motor', width: 960, height: 720, alt: 'Electric motor bolted to the blower mounting frame', caption: 'Motor and mounting frame' },
+  { image: 'lotus-centrifugal-fan-casing', width: 960, height: 720, alt: 'Bolted casing joint with triangular reinforcing ribs', caption: 'Bolted casing and reinforcing ribs' },
+];
+const fanGallery = `<section class="section fan-gallery" aria-labelledby="fan-gallery-heading"><div class="wrap">
+  <div class="section-head"><h2 id="fan-gallery-heading">Centrifugal blower details</h2></div>
+  <div class="fan-gallery-grid">${fanDetails.map(({image, width, height, alt, caption}) =>
+    `<figure>${visual(image, {width, height, alt})}<figcaption>${caption}</figcaption></figure>`
+  ).join('')}</div>
+</div></section>`;
 const fanExamples = `<section class="section duty-section"><div class="wrap">
   <div class="section-head"><div>${kicker('QUOTED DUTY POINT EXAMPLES')}<h2>Airflow, pressure and motor size</h2><p>These past quote examples included a motor cover and top cowl. Confirm the duty, fan curve and scope for your own installation.</p></div></div>
   <table class="duty-table"><caption class="visually-hidden">Examples of previously quoted fan duty points</caption><thead><tr><th scope="col">Motor</th><th scope="col">Airflow</th><th scope="col">Water column</th></tr></thead>
@@ -159,6 +179,7 @@ const fanExamples = `<section class="section duty-section"><div class="wrap">
 
 for (const product of products) {
   const crumbs = [...productCrumb, [product.name, productPath(product)]];
+  const isCentrifugalFan = product.slug === 'centrifugal-fans';
   const related = products.filter(item => item !== product).sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category)).slice(0, 2);
   sections.set(productPath(product), {
     title: product.title, description: product.summary + ' Request a project-specific quote from Lotus Engineering, Bengaluru.',
@@ -169,10 +190,11 @@ for (const product of products) {
         ${kicker('APPLICATION')}<h2>Where it fits</h2><p>${esc(product.introduction)}</p>
         <div class="application"><strong>Typical applications</strong><p>${esc(product.application)}</p></div>
         </div>
-        ${product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>` : `<figure>${visual(product.image, { small: true })}<figcaption>Illustrative image</figcaption></figure>`}
+        ${product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>` : `<figure>${visual(product.image, { small: true, className: isCentrifugalFan ? 'fan-photo' : '' })}<figcaption>${isCentrifugalFan ? 'Front view of a Lotus Engineering centrifugal blower' : 'Illustrative image'}</figcaption></figure>`}
       </div></section>
+      ${isCentrifugalFan ? fanGallery : ''}
       <section class="section specs-section" id="quote-specifications"><div class="wrap specs-grid"><div>${kicker('QUOTE CHECKLIST')}<h2>What to send us</h2><p>Send the values you know. A drawing, layout or nameplate photo can help fill in missing details.</p></div>${techTable(product.inputs)}</div></section>
-      ${product.slug === 'centrifugal-fans' ? fanExamples : ''}
+      ${isCentrifugalFan ? fanExamples : ''}
       ${faq(product.questions)}
       <section class="section related-section"><div class="wrap"><div class="section-head"><h2>Related products</h2>${line('All products', catalog)}</div><div class="cards-two">${related.map(item => productCard(item)).join('')}</div></div></section>
       ${quoteBand('Request a project-specific quote', 'Include quantities, site location and the application or drawings you have.', product)}
