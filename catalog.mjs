@@ -14,7 +14,7 @@ export const categories = ['Air movement', 'Exhaust & filtration', 'MS fabricati
 
 export const products = [
   {
-    slug: 'centrifugal-fans', name: 'Centrifugal fans', category: 'Air movement', icon: 'fan', image: 'lotus-centrifugal-fan-front',
+    slug: 'centrifugal-fans', name: 'Centrifugal fans', category: 'Air movement', icon: 'fan', image: 'lotus-centrifugal-fan-hero',
     title: 'Industrial Centrifugal Fans & Exhaust Blowers in Bengaluru',
     summary: 'Industrial centrifugal fans for ducted exhaust and ventilation, selected around your airflow and static pressure requirements.',
     application: 'Ducted exhaust, process ventilation and air movement through hoods or filters.',

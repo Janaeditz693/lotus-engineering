@@ -105,16 +105,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .split-image img, figure img { width: 100%; border-radius: var(--radius); aspect-ratio: 1.65; object-fit: cover; }
 .fan-viewer h2 { font-size: clamp(1.45rem, 2vw, 2rem); }
 .fan-viewer p:not(.visually-hidden) { color: var(--muted); font-size: .875rem; margin-top: 8px; }
-.fan-viewer-stage { aspect-ratio: 4 / 3; margin-block: 12px; overflow: hidden; border-radius: var(--radius); background: #27313a; }
+.fan-card-media, .fan-viewer-stage, .fan-gallery-grid img { background: #e3e8eb; }
+.fan-card-media img { object-fit: contain; object-position: center; padding: 10px; }
+.fan-viewer-stage { aspect-ratio: 4 / 3; margin-block: 12px; overflow: hidden; border-radius: var(--radius); }
 .fan-viewer-stage[tabindex] { cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; }
 .fan-viewer-stage.is-dragging { cursor: grabbing; }
 .fan-viewer-stage:focus-visible, .fan-viewer-controls button:focus-visible { outline: 3px solid #1e78b4; outline-offset: 3px; }
 .fan-viewer-frame, .fan-viewer-frame img { width: 100%; height: 100%; }
-.fan-viewer-frame img { object-fit: contain; }
+.fan-viewer-frame img { object-fit: contain; padding: clamp(10px, 2vw, 20px); }
 .fan-viewer-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr)); gap: 7px; }
 .fan-viewer-controls button { min-height: 44px; padding: 6px 8px; border: 1px solid #b9c3ca; border-radius: 6px; background: white; color: var(--ink); font-size: .875rem; }
 .fan-viewer-controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
-.fan-gallery-grid img { aspect-ratio: auto; }
+.fan-gallery-grid img { aspect-ratio: 4 / 3; object-fit: contain; padding: 12px; }
+.fan-gallery-grid > :first-child img { aspect-ratio: 3 / 4; }
 .fan-gallery { padding-block-start: 0; }
 .fan-gallery-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 24px; max-width: 960px; }
 .fan-gallery-grid > :first-child { grid-row: span 2; }

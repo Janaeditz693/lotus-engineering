@@ -48,7 +48,7 @@ const line = (label, link, iconName = 'diagonal') => `<a class="text-link" href=
 const button = (label, link, style = 'primary', iconName = 'arrow') => `<a class="button ${style}" href="${link}">${label} ${icon(iconName)}</a>`;
 const kicker = label => `<p class="kicker">${label}</p>`;
 const sections = new Map();
-const fanFront = 'lotus-centrifugal-fan-front';
+const fanFront = 'lotus-centrifugal-fan-hero';
 const imageAlt = {
   [fanFront]: 'Front view of a Lotus Engineering centrifugal blower with a circular inlet and rectangular outlet',
   fan: 'Illustration of a centrifugal exhaust fan in a steel scroll housing',
@@ -57,9 +57,9 @@ const imageAlt = {
 };
 const visual = (image, opts = {}) => {
   const assets = '/assets/' + image;
-  const fullWidth = image === fanFront ? 1280 : 1440;
+  const fullWidth = image === fanFront ? 1200 : 1440;
   const width = opts.width ?? (opts.small ? 720 : fullWidth);
-  const height = opts.height ?? (opts.small ? (image === fanFront ? 540 : 480) : 960);
+  const height = opts.height ?? (image === fanFront ? (opts.small ? 658 : 1097) : (opts.small ? 480 : 960));
   const responsiveSources = opts.sizes ? ` srcset="${assets}-small.webp 720w, ${assets}.webp ${opts.width ?? fullWidth}w" sizes="${opts.sizes}"` : '';
   return `<img class="${opts.className || ''}" src="${assets}${opts.small ? '-small' : ''}.webp"${responsiveSources} alt="${esc(opts.alt ?? imageAlt[image])}" width="${width}" height="${height}" ${opts.eager ? 'fetchpriority="high"' : `loading="${opts.loading ?? 'lazy'}"`} decoding="async">`;
 };
@@ -95,7 +95,7 @@ const homeTiles = [
 ];
 const homeCards = homeTiles.map(([product, label, heading, copy], i) => {
   const href = i === 0 ? productPath(product) : catalog + '?category=' + encodeURIComponent(product.category);
-  return `<article class="product-card home-card"><a class="card-media" tabindex="-1" aria-hidden="true" href="${href}">${visual(product.image, {small: true, alt: ''})}</a><div class="product-card-body">
+  return `<article class="product-card home-card"><a class="card-media${product.image === fanFront ? ' fan-card-media' : ''}" tabindex="-1" aria-hidden="true" href="${href}">${visual(product.image, {small: true, alt: ''})}</a><div class="product-card-body">
   <p class="card-kind">${icon(product.icon)} ${label}</p><h3><a href="${href}">${heading}</a></h3><p>${copy}</p>${line('Explore ' + (i === 0 ? 'fans' : i === 1 ? 'systems' : 'fabrication'), href, 'arrow')}
   </div></article>`;
 }).join('');
@@ -120,12 +120,9 @@ sections.set('/', {
         <a class="text-link" href="${catalog}centrifugal-fans/#fan-viewer">View fan from different angles</a>
       </div>
       <figure class="hero-equipment">
-        ${visual('lotus-centrifugal-fan-hero', {
+        ${visual(fanFront, {
           eager: true,
-          width: 1200,
-          height: 1097,
           sizes: '(max-width: 467px) 92vw, (min-width: 661px) and (max-width: 1130px) 38vw, 430px',
-          alt: imageAlt[fanFront],
         })}
       </figure>
     </div>
@@ -167,16 +164,16 @@ sections.set(catalog, {
 const techTable = inputs => `<dl class="spec-list">${inputs.map(([label, text]) => `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>`;
 const fanAngles = [
   { label: 'Front', image: fanFront, small: true, alt: imageAlt[fanFront] },
-  { label: 'Casing side', image: 'lotus-centrifugal-fan-casing-side', alt: 'Side profile of the blower scroll casing, inlet flange and base' },
-  { label: 'Belt guard', image: 'lotus-centrifugal-fan-belt-guard', alt: 'Drive side of the blower with a yellow mesh belt guard' },
-  { label: 'Motor side', image: 'lotus-centrifugal-fan-motor-side', alt: 'View of the blower housing alongside the electric motor and belt cover' },
+  { label: 'Casing side', image: 'lotus-centrifugal-fan-casing-side-cutout', width: 720, alt: 'Side profile of the blower scroll casing, inlet flange and base' },
+  { label: 'Belt guard', image: 'lotus-centrifugal-fan-belt-guard-cutout', width: 720, alt: 'Drive side of the blower with a yellow mesh belt guard' },
+  { label: 'Motor side', image: 'lotus-centrifugal-fan-motor-side-cutout', width: 720, alt: 'View of the blower housing alongside the electric motor and belt cover' },
 ];
 const fanViewer = `<section id="fan-viewer" class="fan-viewer" aria-labelledby="fan-viewer-title">
   <h2 id="fan-viewer-title">Explore the blower</h2>
   <p id="fan-viewer-help" hidden>Drag or swipe the photo, or choose an angle below. Use the arrow keys when the photo is focused.</p>
   <div class="fan-viewer-stage">
-    ${fanAngles.map(({image, small, alt}, index) => `<div class="fan-viewer-frame"${index ? ' hidden' : ''}>
-      ${visual(image, {small, alt, width: 720, height: small ? 540 : 960, loading: 'eager'})}
+    ${fanAngles.map(({image, small, width, alt}, index) => `<div class="fan-viewer-frame"${index ? ' hidden' : ''}>
+      ${visual(image, {small, width, alt, loading: 'eager'})}
     </div>`).join('')}
   </div>
   <div class="fan-viewer-controls" role="group" aria-label="Select a viewing angle" hidden>
@@ -185,9 +182,9 @@ const fanViewer = `<section id="fan-viewer" class="fan-viewer" aria-labelledby="
   <p class="visually-hidden" role="status"></p>
 </section>`;
 const fanDetails = [
-  { image: 'lotus-centrifugal-fan-belt-guard', width: 720, height: 960, alt: 'Side view of the blower with a yellow mesh belt guard', caption: 'Belt drive and mesh guard' },
-  { image: 'lotus-centrifugal-fan-motor', width: 960, height: 720, alt: 'Electric motor bolted to the blower mounting frame', caption: 'Motor and mounting frame' },
-  { image: 'lotus-centrifugal-fan-casing', width: 960, height: 720, alt: 'Bolted casing joint with triangular reinforcing ribs', caption: 'Bolted casing and reinforcing ribs' },
+  { image: 'lotus-centrifugal-fan-belt-guard-cutout', width: 720, height: 960, alt: 'Side view of the blower with a yellow mesh belt guard', caption: 'Belt drive and mesh guard' },
+  { image: 'lotus-centrifugal-fan-motor-cutout', width: 960, height: 720, alt: 'Electric motor bolted to the blower mounting frame', caption: 'Motor and mounting frame' },
+  { image: 'lotus-centrifugal-fan-casing-cutout', width: 960, height: 720, alt: 'Bolted casing joint with triangular reinforcing ribs', caption: 'Bolted casing and reinforcing ribs' },
 ];
 const fanGallery = `<section class="section fan-gallery" aria-labelledby="fan-gallery-heading"><div class="wrap">
   <div class="section-head"><h2 id="fan-gallery-heading">Centrifugal blower details</h2></div>
