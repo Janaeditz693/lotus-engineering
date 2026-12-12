@@ -32,7 +32,7 @@ export const products = [
     ],
   },
   {
-    slug: 'axial-flow-fans', name: 'Axial flow fans', category: 'Air movement', icon: 'fan', image: 'fan', imageMode: 'diagram',
+    slug: 'axial-flow-fans', name: 'Axial flow fans', category: 'Air movement', icon: 'fan', image: 'lotus-axial-fans',
     title: 'Industrial Axial Flow Fans in Bengaluru',
     summary: 'Air movement for ventilation openings and applications with relatively low system resistance.',
     application: 'General ventilation, wall openings and short, low-resistance air paths.',
@@ -147,6 +147,21 @@ export const products = [
     questions: [
       ['What are the specifications of the listed Lotus Engineering dust collector?', 'The Justdial listing shows mild steel construction, 80 L collection capacity and 2.2 kW power for the listed unit. Confirm the configuration with Lotus Engineering when enquiring.'],
       ['Can I enquire about a dust collector for an existing extraction system?', 'Yes. Share the current duct layout, pickup points, available space and the process that generates dust.'],
+    ],
+  },
+  {
+    slug: 'industrial-scrubbers', name: 'Industrial scrubbers', category: 'Exhaust & filtration', icon: 'filter', image: 'lotus-industrial-scrubber',
+    title: 'Industrial Exhaust Scrubbers in Bengaluru',
+    summary: 'Industrial scrubber fabrication for ducted exhaust projects. Share your process and layout for a project-specific quote.',
+    application: 'Industrial exhaust projects that specify a scrubber or require a replacement unit.',
+    introduction: 'This Lotus Engineering scrubber has a cylindrical housing with an upper duct connection and lower piping. For a replacement or a new fabrication enquiry, share the process details, the available space and any drawings or treatment requirements you have.',
+    inputs: [
+      ['Process exhaust', 'Process name, gas stream characteristics, temperature and design airflow, if known.'],
+      ['Treatment requirements', 'What the system needs to capture and any performance requirements provided by your engineering team.'],
+      ['Layout and connections', 'Available footprint, height, duct sizes and any piping or drain connection details.'],
+    ],
+    questions: [
+      ['What should I send for a scrubber quote?', 'Send the process details, known airflow, treatment requirements and a drawing or layout. For a replacement, include photos and connection dimensions for the existing unit.'],
     ],
   },
 ];

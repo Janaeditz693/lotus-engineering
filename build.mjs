@@ -51,6 +51,8 @@ const sections = new Map();
 const fanFront = 'lotus-centrifugal-fan-hero';
 const imageAlt = {
   [fanFront]: 'Front view of a Lotus Engineering centrifugal blower with a circular inlet and rectangular outlet',
+  'lotus-axial-fans': 'Two white axial flow fans with cylindrical housings and exposed silver blades',
+  'lotus-industrial-scrubber': 'Full-height Lotus Engineering industrial scrubber with a cylindrical housing and upper duct connection',
   fan: 'Illustration of a centrifugal exhaust fan in a steel scroll housing',
   duct: 'Illustrative industrial steel duct installation',
   fabrication: 'Illustrative welding work on a steel assembly',
@@ -192,6 +194,20 @@ const fanGallery = `<section class="section fan-gallery" aria-labelledby="fan-ga
     `<figure>${visual(image, {width, height, alt})}<figcaption>${caption}</figcaption></figure>`
   ).join('')}</div>
 </div></section>`;
+const productPhotos = {
+  'axial-flow-fans': { width: 960, height: 760, caption: 'Lotus Engineering axial flow fans' },
+  'industrial-scrubbers': { width: 640, height: 960, caption: 'Lotus Engineering industrial scrubber' },
+};
+const scrubberDetails = [
+  { image: 'lotus-scrubber-outlet', width: 720, height: 960, alt: 'Upper scrubber housing with a curved outlet and rectangular duct flange', caption: 'Upper outlet and duct flange' },
+  { image: 'lotus-scrubber-piping', width: 960, height: 822, alt: 'Lower scrubber housing with white piping and a red-handled valve', caption: 'Lower piping and valve' },
+];
+const scrubberGallery = `<section class="section scrubber-gallery" aria-labelledby="scrubber-details-heading"><div class="wrap">
+  <div class="section-head"><h2 id="scrubber-details-heading">Scrubber details</h2></div>
+  <div class="cards-two">${scrubberDetails.map(({image, width, height, alt, caption}) =>
+    `<figure class="product-photo">${visual(image, {width, height, alt})}<figcaption>${caption}</figcaption></figure>`
+  ).join('')}</div>
+</div></section>`;
 const fanExamples = `<section class="section duty-section"><div class="wrap">
   <div class="section-head"><div>${kicker('QUOTED DUTY POINT EXAMPLES')}<h2>Airflow, pressure and motor size</h2><p>These past quote examples included a motor cover and top cowl. Confirm the duty, fan curve and scope for your own installation.</p></div></div>
   <table class="duty-table"><caption class="visually-hidden">Examples of previously quoted fan duty points</caption><thead><tr><th scope="col">Motor</th><th scope="col">Airflow</th><th scope="col">Water column</th></tr></thead>
@@ -202,6 +218,11 @@ const fanExamples = `<section class="section duty-section"><div class="wrap">
 for (const product of products) {
   const crumbs = [...productCrumb, [product.name, productPath(product)]];
   const isCentrifugalFan = product.slug === 'centrifugal-fans';
+  const photo = productPhotos[product.slug];
+  const overviewVisual = isCentrifugalFan ? fanViewer
+    : photo ? `<figure class="product-photo">${visual(product.image, photo)}<figcaption>${photo.caption}</figcaption></figure>`
+    : product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>`
+    : `<figure>${visual(product.image, { small: true })}<figcaption>Illustrative image</figcaption></figure>`;
   const related = products.filter(item => item !== product).sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category)).slice(0, 2);
   sections.set(productPath(product), {
     title: product.title, description: product.summary + ' Request a project-specific quote from Lotus Engineering, Bengaluru.',
@@ -212,9 +233,10 @@ for (const product of products) {
         ${kicker('APPLICATION')}<h2>Where it fits</h2><p>${esc(product.introduction)}</p>
         <div class="application"><strong>Typical applications</strong><p>${esc(product.application)}</p></div>
         </div>
-        ${isCentrifugalFan ? fanViewer : product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>` : `<figure>${visual(product.image, { small: true })}<figcaption>Illustrative image</figcaption></figure>`}
+        ${overviewVisual}
       </div></section>
       ${isCentrifugalFan ? fanGallery : ''}
+      ${product.slug === 'industrial-scrubbers' ? scrubberGallery : ''}
       <section class="section specs-section" id="quote-specifications"><div class="wrap specs-grid"><div>${kicker('QUOTE CHECKLIST')}<h2>What to send us</h2><p>Send the values you know. A drawing, layout or nameplate photo can help fill in missing details.</p></div>${techTable(product.inputs)}</div></section>
       ${isCentrifugalFan ? fanExamples : ''}
       ${faq(product.questions)}
