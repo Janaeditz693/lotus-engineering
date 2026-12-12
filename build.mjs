@@ -60,7 +60,7 @@ const visual = (image, opts = {}) => {
   const fullWidth = image === fanFront ? 1280 : 1440;
   const width = opts.width ?? (opts.small ? 720 : fullWidth);
   const height = opts.height ?? (opts.small ? (image === fanFront ? 540 : 480) : 960);
-  const responsiveSources = opts.sizes ? ` srcset="${assets}-small.webp 720w, ${assets}.webp ${fullWidth}w" sizes="${opts.sizes}"` : '';
+  const responsiveSources = opts.sizes ? ` srcset="${assets}-small.webp 720w, ${assets}.webp ${opts.width ?? fullWidth}w" sizes="${opts.sizes}"` : '';
   return `<img class="${opts.className || ''}" src="${assets}${opts.small ? '-small' : ''}.webp"${responsiveSources} alt="${esc(opts.alt ?? imageAlt[image])}" width="${width}" height="${height}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 };
 const header = active => `<a href="#main" class="skip">Skip to content</a>
@@ -119,8 +119,13 @@ sections.set('/', {
         ${line('Explore products', catalog, 'arrow')}
       </div>
       <figure class="hero-equipment">
-        ${visual(fanFront, { eager: true, sizes: '(max-width: 540px) 92vw, (max-width: 660px) 500px, (max-width: 1366px) 38vw, 500px' })}
-        <figcaption>Centrifugal blower at the Lotus Engineering workshop</figcaption>
+        ${visual('lotus-centrifugal-fan-hero', {
+          eager: true,
+          width: 1200,
+          height: 1097,
+          sizes: '(max-width: 467px) 92vw, (min-width: 661px) and (max-width: 1130px) 38vw, 430px',
+          alt: imageAlt[fanFront],
+        })}
       </figure>
     </div>
   </section>
