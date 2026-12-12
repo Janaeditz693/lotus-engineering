@@ -222,8 +222,11 @@ address { font-style: normal; }
 .form-grid select { text-overflow: ellipsis; }
 .form-grid textarea, .draft-panel textarea { resize: vertical; }
 .form-hint { margin: 8px 0 17px; color: var(--muted); font-size: .86rem; }
+.form-grid .form-hint { margin-bottom: 0; }
+.quote-photo-preview { max-width: 100%; max-height: 144px; margin-top: 10px; border-radius: 6px; }
 .draft-panel { margin-top: 23px; padding: 15px; border: 1px solid #c7d1d9; border-radius: 6px; background: #eef2f4; }
 .draft-panel p { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
+.draft-panel .quote-attachment-note { font-weight: 680; }
 .draft-panel :is(textarea, .actions) { margin-top: 12px; }
 .copy-status:empty { display: none; }
 @media (max-width: 900px) {

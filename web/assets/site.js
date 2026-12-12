@@ -133,11 +133,35 @@ if (form) {
   const selection = document.querySelector('#quote-product');
   const draft = document.querySelector('#quote-draft');
   const draftText = document.querySelector('#draft-text');
-  const openEmail = document.querySelector('#open-email');
+  const openDraft = document.querySelector('#open-quote-draft');
+  const draftInstructions = document.querySelector('#quote-draft-instructions');
+  const attachmentNote = document.querySelector('#quote-attachment-note');
+  const channel = form.elements.namedItem('channel');
+  const emailField = form.elements.namedItem('email');
+  const emailRequired = document.querySelector('#quote-email-required');
+  const photo = form.elements.namedItem('photo');
+  const preview = document.querySelector('#quote-photo-preview');
   const copyStatus = document.querySelector('#copy-status');
   const product = new URLSearchParams(window.location.search).get('product');
   if ([...selection.options].some(option => option.value === product)) selection.value = product;
   form.hidden = false;
+  const updateEmailRequirement = () => {
+    emailField.required = channel.value === 'email';
+    emailRequired.hidden = !emailField.required;
+  };
+  channel.addEventListener('change', updateEmailRequirement);
+  updateEmailRequirement();
+
+  let photoUrl;
+  photo.addEventListener('change', () => {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    const file = photo.files[0];
+    photoUrl = file ? URL.createObjectURL(file) : undefined;
+    preview.hidden = !photoUrl;
+    if (photoUrl) preview.src = photoUrl;
+    else preview.removeAttribute('src');
+  });
+  preview.addEventListener('error', () => { preview.hidden = true; });
 
   form.addEventListener('input', () => { draft.hidden = true; });
   form.addEventListener('submit', event => {
@@ -164,8 +188,18 @@ if (form) {
       'I would like to request a quote for ' + productName + '.', '',
       ...contactDetails, '', 'Requirements:', get('requirements'), '', 'Thank you.',
     ].join('\r\n');
-    draftText.value = 'Subject: ' + subject + '\n\n' + body;
-    openEmail.href = 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const useWhatsApp = channel.value === 'whatsapp';
+    const app = useWhatsApp ? 'WhatsApp' : 'your email app';
+    draftText.value = useWhatsApp ? body : 'Subject: ' + subject + '\n\n' + body;
+    openDraft.href = useWhatsApp
+      ? form.dataset.whatsapp + '?text=' + encodeURIComponent(body)
+      : 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    openDraft.textContent = useWhatsApp ? 'Open WhatsApp' : 'Open email draft';
+    openDraft.target = useWhatsApp ? '_blank' : '_self';
+    draftInstructions.textContent = 'Review the message, then open it in ' + app + ' to send it to Lotus Engineering.';
+    const file = photo.files[0];
+    attachmentNote.hidden = !file;
+    attachmentNote.textContent = file ? 'Attach “' + file.name + '” in ' + app + ' before sending.' : '';
     copyStatus.textContent = '';
     draft.hidden = false;
     document.querySelector('#draft-heading').focus();
@@ -173,7 +207,7 @@ if (form) {
   for (const field of [form.elements.namedItem('name'), form.elements.namedItem('requirements')]) {
     field.addEventListener('input', () => field.setCustomValidity(''));
   }
-  document.querySelector('#copy-email').addEventListener('click', async () => {
+  document.querySelector('#copy-enquiry').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(draftText.value);
       copyStatus.textContent = 'Enquiry copied.';

@@ -299,35 +299,44 @@ sections.set('/about/', {
 });
 
 const enquiryCrumb = [['Enquiries', enquiry]];
+const whatsapp = 'https://wa.me/' + company.tel.replace(/\D/g, '');
 sections.set(enquiry, {
   title: 'Request a Quote for Industrial Fans or MS Fabrication',
   description: 'Contact Lotus Engineering in Bengaluru. Prepare a project enquiry for centrifugal fans, industrial exhaust systems or mild steel fabrication.',
   active: enquiry, crumbs: enquiryCrumb,
   body: `
-    ${intro({heading: 'Request a project quote', label: 'ENQUIRIES', copy: 'Describe the equipment or work you need. The form prepares an email you can review and send to Lotus Engineering.', crumbs: enquiryCrumb})}
+    ${intro({heading: 'Request a project quote', label: 'ENQUIRIES', copy: 'Describe the equipment or work you need and choose to send your enquiry by WhatsApp or email.', crumbs: enquiryCrumb})}
     <section class="section enquiry-section"><div class="wrap enquiry-grid">
       <div class="enquiry-card">
         <h2>Project details</h2>
         <p>Fields marked with an asterisk are required.</p>
-        <noscript><p>To prepare an enquiry, <a href="mailto:${company.email}">email Lotus Engineering directly</a> with the product, quantity, application and site location.</p></noscript>
-        <form id="quote-form" data-email="${company.email}" hidden>
+        <noscript><p>Contact Lotus Engineering by <a href="mailto:${company.email}">email</a> or <a href="${whatsapp}">WhatsApp</a> with the product, quantity, application and site location.</p></noscript>
+        <form id="quote-form" data-email="${company.email}" data-whatsapp="${whatsapp}" hidden>
           <div class="form-grid">
             <label>Your name <span>*</span><input name="name" autocomplete="name" required maxlength="100"></label>
             <label>Company<input name="company" autocomplete="organization" maxlength="120"></label>
-            <label>Work email <span>*</span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
+            <label>Work email <span id="quote-email-required">*</span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
             <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="35"></label>
             <label>Product or service <span>*</span><select id="quote-product" name="product" required><option value="">Select a product or service</option>${products.map(product => `<option value="${product.slug}">${esc(product.name)}</option>`).join('')}<option value="site-services">Site erection or exhaust integration</option><option value="other">Other or unsure</option></select></label>
             <label>Project location<input name="location" maxlength="120" placeholder="Area or city"></label>
             <label class="full-width">Requirements <span>*</span><textarea name="requirements" rows="5" required minlength="10" maxlength="1200" aria-describedby="quote-hint" placeholder="Application, quantity, specifications and target date"></textarea></label>
+            <div class="full-width">
+              <label for="quote-photo">Photo (optional)</label>
+              <input type="file" id="quote-photo" name="photo" accept="image/*" aria-describedby="quote-photo-hint">
+              <p class="form-hint" id="quote-photo-hint">Choose a photo to preview it here. Attach it in WhatsApp or your email app before sending.</p>
+              <img class="quote-photo-preview" id="quote-photo-preview" alt="Selected enquiry photo" hidden>
+            </div>
+            <label class="full-width">Send via <span>*</span><select name="channel" required><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select></label>
           </div>
-          <p class="form-hint" id="quote-hint">Include the application, quantity and any measurements you have. Attach drawings or photos in your email.</p>
+          <p class="form-hint" id="quote-hint">Include the application, quantity and any measurements you have.</p>
           <button class="button primary" type="submit">Prepare enquiry ${icon('arrow')}</button>
         </form>
         <div class="draft-panel" id="quote-draft" hidden>
           <h3 tabindex="-1" id="draft-heading">Your enquiry is ready to send</h3>
-          <p>Open this draft in your email app. Attach relevant files, review the details and send it to <strong>${company.email}</strong>.</p>
+          <p id="quote-draft-instructions"></p>
+          <p class="quote-attachment-note" id="quote-attachment-note" hidden></p>
           <label for="draft-text" class="visually-hidden">Prepared enquiry text</label><textarea id="draft-text" rows="7" readonly></textarea>
-          <div class="actions"><a class="button primary" id="open-email" href="mailto:${company.email}">Open email draft ${icon('mail')}</a><button class="button secondary" id="copy-email" type="button">Copy enquiry</button></div>
+          <div class="actions"><a class="button primary" id="open-quote-draft" href="mailto:${company.email}" rel="noreferrer">Open email draft</a><button class="button secondary" id="copy-enquiry" type="button">Copy enquiry</button></div>
           <p class="copy-status" id="copy-status" role="status"></p>
         </div>
       </div>
