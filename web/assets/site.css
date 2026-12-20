@@ -215,10 +215,10 @@ address { font-style: normal; }
 .quote-note { background: #e9edf0; border-radius: var(--radius); margin-top: 18px; }
 .quote-note ul { margin-top: 9px; padding-left: 1.2rem; color: var(--muted); }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; }
-.form-grid label { display: block; min-width: 0; font-weight: 680; font-size: .87rem; }
+.form-grid label, .draft-panel label { display: block; min-width: 0; font-weight: 680; font-size: .87rem; }
 .form-grid label span { color: #8a4a14; }
 .form-grid .full-width { grid-column: 1 / -1; }
-.form-grid input, .form-grid textarea, .form-grid select, .draft-panel textarea { display: block; margin-top: 4px; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #aebbc5; border-radius: 6px; background: white; color: var(--ink); font-size: 1rem; font-weight: 400; }
+.form-grid input, .form-grid textarea, .form-grid select, .draft-panel input, .draft-panel textarea { display: block; margin-top: 4px; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #aebbc5; border-radius: 6px; background: white; color: var(--ink); font-size: 1rem; font-weight: 400; }
 .form-grid select { text-overflow: ellipsis; }
 .form-grid textarea, .draft-panel textarea { resize: vertical; }
 .form-hint { margin: 8px 0 17px; color: var(--muted); font-size: .86rem; }
@@ -227,7 +227,7 @@ address { font-style: normal; }
 .draft-panel { margin-top: 23px; padding: 15px; border: 1px solid #c7d1d9; border-radius: 6px; background: #eef2f4; }
 .draft-panel p { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
 .draft-panel .quote-attachment-note { font-weight: 680; }
-.draft-panel :is(textarea, .actions) { margin-top: 12px; }
+.draft-panel :is(label, .actions) { margin-top: 12px; }
 .copy-status:empty { display: none; }
 @media (max-width: 900px) {
   .cards-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -302,3 +302,4 @@ address { font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+.draft-panel :is([aria-disabled="true"], :disabled) { opacity: .55; cursor: default; }

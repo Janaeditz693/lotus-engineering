@@ -163,7 +163,49 @@ if (form) {
   });
   preview.addEventListener('error', () => { preview.hidden = true; });
 
-  form.addEventListener('input', () => { draft.hidden = true; });
+  const heading = document.querySelector('#draft-heading');
+  const subjectField = document.querySelector('#draft-subject-field');
+  const subject = document.querySelector('#draft-subject');
+  const copy = document.querySelector('#copy-enquiry');
+  const syncDraft = () => {
+    const body = draftText.value;
+    copyStatus.textContent = '';
+    copy.disabled = !body.trim();
+    if (copy.disabled) {
+      openDraft.removeAttribute('href');
+      openDraft.setAttribute('aria-disabled', 'true');
+      return;
+    }
+    openDraft.removeAttribute('aria-disabled');
+    openDraft.href = channel.value === 'whatsapp'
+      ? form.dataset.whatsapp + '?text=' + encodeURIComponent(body)
+      : 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent(subject.value)
+        + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
+  };
+  const showDraft = () => {
+    const useWhatsApp = channel.value === 'whatsapp';
+    const app = useWhatsApp ? 'WhatsApp' : 'your email app';
+    heading.textContent = useWhatsApp ? 'WhatsApp draft' : 'Email draft';
+    subjectField.hidden = useWhatsApp;
+    openDraft.textContent = useWhatsApp ? 'Open WhatsApp' : 'Open email app';
+    openDraft.target = useWhatsApp ? '_blank' : '_self';
+    draftInstructions.textContent = 'Edit your draft here, then send it in ' + app + '.';
+    const file = photo.files[0];
+    attachmentNote.hidden = !file;
+    attachmentNote.textContent = file ? 'Attach “' + file.name + '” in ' + app + ' before sending.' : '';
+    syncDraft();
+    draft.hidden = false;
+  };
+  draft.addEventListener('input', syncDraft);
+  form.addEventListener('input', event => {
+    if (event.target !== channel && event.target !== photo) draft.hidden = true;
+  });
+  form.addEventListener('change', () => {
+    if (draft.hidden) return;
+    if (form.checkValidity()) showDraft();
+    else draft.hidden = true;
+  });
+  let previousBody;
   form.addEventListener('submit', event => {
     event.preventDefault();
     const fields = new FormData(form);
@@ -175,7 +217,6 @@ if (form) {
     if (!form.reportValidity()) return;
 
     const productName = selection.selectedOptions[0].textContent;
-    const subject = 'Quote enquiry: ' + productName;
     const contactDetails = [
       ['Name', 'name'],
       ['Company', 'company'],
@@ -188,33 +229,26 @@ if (form) {
       'I would like to request a quote for ' + productName + '.', '',
       ...contactDetails, '', 'Requirements:', get('requirements'), '', 'Thank you.',
     ].join('\r\n');
-    const useWhatsApp = channel.value === 'whatsapp';
-    const app = useWhatsApp ? 'WhatsApp' : 'your email app';
-    draftText.value = useWhatsApp ? body : 'Subject: ' + subject + '\n\n' + body;
-    openDraft.href = useWhatsApp
-      ? form.dataset.whatsapp + '?text=' + encodeURIComponent(body)
-      : 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    openDraft.textContent = useWhatsApp ? 'Open WhatsApp' : 'Open email draft';
-    openDraft.target = useWhatsApp ? '_blank' : '_self';
-    draftInstructions.textContent = 'Review the message, then open it in ' + app + ' to send it to Lotus Engineering.';
-    const file = photo.files[0];
-    attachmentNote.hidden = !file;
-    attachmentNote.textContent = file ? 'Attach “' + file.name + '” in ' + app + ' before sending.' : '';
-    copyStatus.textContent = '';
-    draft.hidden = false;
-    document.querySelector('#draft-heading').focus();
+    if (previousBody !== body) {
+      subject.value = 'Quote enquiry: ' + productName;
+      draftText.value = body;
+      previousBody = body;
+    }
+    showDraft();
+    heading.focus();
   });
   for (const field of [form.elements.namedItem('name'), form.elements.namedItem('requirements')]) {
     field.addEventListener('input', () => field.setCustomValidity(''));
   }
-  document.querySelector('#copy-enquiry').addEventListener('click', async () => {
+  copy.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(draftText.value);
+      const prefix = channel.value === 'email' ? 'Subject: ' + subject.value + '\n\n' : '';
+      await navigator.clipboard.writeText(prefix + draftText.value);
       copyStatus.textContent = 'Enquiry copied.';
     } catch {
       draftText.focus();
       draftText.select();
-      copyStatus.textContent = 'Enquiry selected. Use your device’s copy command.';
+      copyStatus.textContent = 'Message selected. Use your device’s copy command.';
     }
   });
 }

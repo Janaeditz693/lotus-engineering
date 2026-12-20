@@ -332,10 +332,11 @@ sections.set(enquiry, {
           <button class="button primary" type="submit">Prepare enquiry ${icon('arrow')}</button>
         </form>
         <div class="draft-panel" id="quote-draft" hidden>
-          <h3 tabindex="-1" id="draft-heading">Your enquiry is ready to send</h3>
+          <h3 tabindex="-1" id="draft-heading">Review your draft</h3>
           <p id="quote-draft-instructions"></p>
           <p class="quote-attachment-note" id="quote-attachment-note" hidden></p>
-          <label for="draft-text" class="visually-hidden">Prepared enquiry text</label><textarea id="draft-text" rows="7" readonly></textarea>
+          <label id="draft-subject-field">Subject<input type="text" id="draft-subject" maxlength="200"></label>
+          <label>Message<textarea id="draft-text" rows="12" required></textarea></label>
           <div class="actions"><a class="button primary" id="open-quote-draft" href="mailto:${company.email}" rel="noreferrer">Open email draft</a><button class="button secondary" id="copy-enquiry" type="button">Copy enquiry</button></div>
           <p class="copy-status" id="copy-status" role="status"></p>
         </div>
