@@ -78,7 +78,7 @@ const footer = `<footer class="site-footer"><div class="wrap">
     <div><h2>Products</h2><a href="${productPath(products[0])}">Centrifugal fans</a><a href="${productPath(products[2])}">Bag filters</a><a href="${productPath(products[5])}">Mild steel tanks</a><a href="${catalog}">All products</a></div>
     <div><h2>Get in touch</h2><address><a href="tel:${company.tel}">${company.phone}</a><a href="mailto:${company.email}">${company.email}</a><a href="${maps}">Machohalli, Bengaluru 560091 ${icon('diagonal')}</a></address></div>
   </div>
-  <div class="footer-bottom"><span>© 2026 Lotus Engineering</span><span>Some images are illustrative.</span></div>
+  <div class="footer-bottom"><span>© 2026 Lotus Engineering</span><nav class="policy-links" aria-label="Legal"><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-and-conditions/">Terms &amp; Conditions</a></nav><span>Some images are illustrative.</span></div>
 </div></footer>`;
 const breadcrumbs = crumbs => `<nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="/">Home</a></li>${crumbs.map(([name, path], i) => `<li>${icon('chevron')}${i === crumbs.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${path}">${esc(name)}</a>`}</li>`).join('')}</ol></nav>`;
 const intro = ({ heading, label, copy, crumbs, extra = '' }) => `<section class="page-intro"><div class="wrap">${breadcrumbs(crumbs)}<div class="intro-inner">${kicker(label)}<h1>${heading}</h1><p>${copy}</p>${extra}</div></div></section>`;
@@ -298,6 +298,47 @@ sections.set('/about/', {
   `,
 });
 
+function policyPage(path, title, description, topics, contact) {
+  const crumbs = [[title, path]];
+  sections.set(path, {
+    title, description, crumbs,
+    body: `
+      ${intro({heading: esc(title), label: 'LAST UPDATED · 22 DECEMBER 2026', copy: esc(description), crumbs})}
+      <div class="wrap section policy-layout">
+        <article aria-label="${esc(title)}">
+          ${topics.map(([heading, text]) => `<section><h2>${esc(heading)}</h2><p>${text}</p></section>`).join('')}
+        </article>
+        <aside class="address-panel">
+          ${icon('mail')}<h2>Contact us</h2>
+          <p>${contact}</p>
+          <address>Lotus Engineering<br>${esc(company.street)}, ${esc(company.locality)}, ${company.region} ${company.pin}</address>
+          <a class="contact-line" href="mailto:${company.email}">${icon('mail')} ${company.email}</a>
+          <a class="contact-line" href="tel:${company.tel}">${icon('phone')} ${company.phone}</a>
+          ${path === '/privacy-policy/' ? line('Terms &amp; Conditions', '/terms-and-conditions/') : line('Privacy Policy', '/privacy-policy/')}
+        </aside>
+      </div>`,
+  });
+}
+
+policyPage('/privacy-policy/', 'Privacy Policy',
+  'How Lotus Engineering handles your details when you browse our website or request a quotation.', [
+    ['Preparing an enquiry', 'The form uses your name, selected product or service and requirements to prepare an editable draft in your browser. Email enquiries also require your email address. You can include your company, phone number and project location. Preparing the draft does not send it to us.'],
+    ['Photos and drawings', 'A photo selected on the form is previewed locally. To share it, attach it in WhatsApp or your email app. Please remove personal details, faces and confidential site information that we do not need for your quote.'],
+    ['Opening and sending your draft', 'Opening WhatsApp passes the message to WhatsApp through a link, which may appear in browser history. Opening your email app passes it the subject and message. These services handle information under their own privacy policies. If you copy the draft, it goes to your device’s clipboard.'],
+    ['How we use your information', 'When you send an enquiry, we receive your message, contact details and any attachments. We use them to understand the project, clarify specifications, prepare a quotation and follow up. People involved in estimating or fulfilling your request may need relevant details. We may also disclose information where required by law.'],
+    ['Website security and hosting', 'This site uses HTTPS to protect traffic between your browser and the website. Our hosting provider, Vercel, may process technical information such as your IP address, browser type and requested pages to deliver and secure the site. The enquiry form does not save drafts in a website database.'],
+    ['Records and privacy requests', 'Sent enquiries may remain in email, WhatsApp and project records for follow-up, order support or legal recordkeeping. You can ask us to review, correct or delete your details, or to stop following up. Some records may need to be kept to meet legal obligations.'],
+  ], 'For a privacy request or complaint, include the date of your enquiry and the email address or phone number you used.');
+
+policyPage('/terms-and-conditions/', 'Terms & Conditions',
+  'These terms cover the Lotus Engineering website, product information and requests for quotations.', [
+    ['Product information', 'Photos and descriptions show examples of our equipment and fabrication work. Dimensions, materials, finishes and performance can vary by application. Check the specifications in your quotation and approved drawings before placing an order.'],
+    ['Enquiries and quotations', 'Preparing or sending an enquiry does not place an order or reserve equipment. Please confirm the quantity, site conditions and technical requirements with us. Changes to these details may affect pricing and delivery estimates.'],
+    ['Order details', 'Refer to the written quotation and agreed order documents for the scope of supply, taxes, payment terms, delivery, installation and any warranty. If a website description differs from the agreed order documents, the agreed documents apply to that order.'],
+    ['Information you share', 'Please provide accurate contact and project details. Share only photos, specifications and drawings you have permission to send. Our <a href="/privacy-policy/">Privacy Policy</a> explains how we handle enquiry details.'],
+    ['Website content and external links', 'Please ask permission before republishing our original photos, drawings or text, except where the law allows reuse. External services such as WhatsApp and Google Maps have their own terms and privacy policies.'],
+  ], 'For questions about a quotation or order, include its reference number if you have one.');
+
 const enquiryCrumb = [['Enquiries', enquiry]];
 const whatsapp = 'https://wa.me/' + company.tel.replace(/\D/g, '');
 sections.set(enquiry, {
@@ -329,7 +370,8 @@ sections.set(enquiry, {
             <label class="full-width">Send via <span>*</span><select name="channel" required><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select></label>
           </div>
           <p class="form-hint" id="quote-hint">Include the application, quantity and any measurements you have.</p>
-          <button class="button primary" type="submit">Prepare enquiry ${icon('arrow')}</button>
+          <p class="form-hint privacy-note" id="privacy-note">Opening WhatsApp or your email app shares the draft with that service. We receive it when you send it. <a href="/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy<span class="visually-hidden"> (opens in a new tab)</span> ${icon('diagonal')}</a></p>
+          <button class="button primary" type="submit" aria-describedby="privacy-note">Prepare enquiry ${icon('arrow')}</button>
         </form>
         <div class="draft-panel" id="quote-draft" hidden>
           <h3 tabindex="-1" id="draft-heading">Review your draft</h3>

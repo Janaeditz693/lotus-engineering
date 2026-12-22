@@ -303,3 +303,19 @@ address { font-style: normal; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
 .draft-panel :is([aria-disabled="true"], :disabled) { opacity: .55; cursor: default; }
+
+.policy-links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .85rem; }
+.policy-links a:hover { color: var(--amber); }
+.policy-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr); gap: clamp(32px, 6vw, 86px); align-items: start; }
+.policy-layout article { max-width: 74ch; }
+.policy-layout section + section { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
+.policy-layout section h2 { font-size: clamp(1.25rem, 2vw, 1.5rem); margin-bottom: 10px; }
+.policy-layout p { color: var(--muted); line-height: 1.75; }
+.policy-layout article a, .privacy-note a { color: var(--drab-amber); font-weight: 680; }
+.privacy-note { padding: 12px 14px; background: var(--paper); border-radius: 6px; }
+.privacy-note .ico { width: 1em; height: 1em; vertical-align: middle; }
+@media (max-width: 800px) {
+  .policy-layout { grid-template-columns: minmax(0, 1fr); }
+  .footer-bottom { flex-direction: column; align-items: start; }
+  .policy-links a { padding-block: 6px; }
+}
