@@ -78,7 +78,7 @@ const footer = `<footer class="site-footer"><div class="wrap">
     <div><h2>Products</h2><a href="${productPath(products[0])}">Centrifugal fans</a><a href="${productPath(products[2])}">Bag filters</a><a href="${productPath(products[5])}">Mild steel tanks</a><a href="${catalog}">All products</a></div>
     <div><h2>Get in touch</h2><address><a href="tel:${company.tel}">${company.phone}</a><a href="mailto:${company.email}">${company.email}</a><a href="${maps}">Machohalli, Bengaluru 560091 ${icon('diagonal')}</a></address></div>
   </div>
-  <div class="footer-bottom"><span>© 2026 Lotus Engineering</span><nav class="policy-links" aria-label="Legal"><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-and-conditions/">Terms &amp; Conditions</a></nav><span>Some images are illustrative.</span></div>
+  <div class="footer-bottom"><span>© 2026 Lotus Engineering</span><nav class="policy-links" aria-label="Legal"><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-and-conditions/">Terms &amp; Conditions</a></nav></div>
 </div></footer>`;
 const breadcrumbs = crumbs => `<nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="/">Home</a></li>${crumbs.map(([name, path], i) => `<li>${icon('chevron')}${i === crumbs.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${path}">${esc(name)}</a>`}</li>`).join('')}</ol></nav>`;
 const intro = ({ heading, label, copy, crumbs, extra = '' }) => `<section class="page-intro"><div class="wrap">${breadcrumbs(crumbs)}<div class="intro-inner">${kicker(label)}<h1>${heading}</h1><p>${copy}</p>${extra}</div></div></section>`;
