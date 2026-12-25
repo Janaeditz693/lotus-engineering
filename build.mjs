@@ -5,9 +5,7 @@ import { categories, commonQuestions, company, products } from './catalog.mjs';
 
 const vercelEnvironment = process.env.VERCEL_ENV;
 const vercelProductionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'lotus-engineering.vercel.app';
-const defaultOrigin = vercelEnvironment
-  ? 'https://' + vercelProductionHost
-  : 'https://lotus-engineering.woollycamellia128.chatgpt.site';
+const defaultOrigin = 'https://' + vercelProductionHost;
 const origin = process.env.LOTUS_SITE_ORIGIN || defaultOrigin;
 const indexing = process.env.LOTUS_SITE_INDEXING ?? (vercelEnvironment === 'production' ? 'enabled' : 'disabled');
 const noindex = (Boolean(vercelEnvironment) && vercelEnvironment !== 'production') || indexing !== 'enabled';
