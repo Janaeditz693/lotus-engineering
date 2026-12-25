@@ -228,16 +228,16 @@ if (form) {
     openDraft.removeAttribute('aria-disabled');
     openDraft.href = channel.value === 'whatsapp'
       ? form.dataset.whatsapp + '?text=' + encodeURIComponent(body)
-      : 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent(subject.value)
+      : 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(form.dataset.email) + '&su=' + encodeURIComponent(subject.value)
         + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
   };
   const showDraft = () => {
     const useWhatsApp = channel.value === 'whatsapp';
-    const app = useWhatsApp ? 'WhatsApp' : 'your email app';
+    const app = useWhatsApp ? 'WhatsApp' : 'Gmail';
     heading.textContent = useWhatsApp ? 'WhatsApp draft' : 'Email draft';
     subjectField.hidden = useWhatsApp;
-    openDraft.textContent = useWhatsApp ? 'Open WhatsApp' : 'Open email app';
-    openDraft.target = useWhatsApp ? '_blank' : '_self';
+    openDraft.textContent = useWhatsApp ? 'Open WhatsApp' : 'Open Gmail';
+    openDraft.target = '_blank';
     draftInstructions.textContent = 'Edit your draft here, then send it in ' + app + '.';
     const file = validPhoto;
     attachmentNote.hidden = !file;

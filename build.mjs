@@ -305,7 +305,7 @@ function policyPage(path, title, description, topics, contact) {
   sections.set(path, {
     title, description, crumbs,
     body: `
-      ${intro({heading: esc(title), label: 'LAST UPDATED · 22 DECEMBER 2026', copy: esc(description), crumbs})}
+      ${intro({heading: esc(title), label: path === '/privacy-policy/' ? 'LAST UPDATED · 25 DECEMBER 2026' : 'LAST UPDATED · 22 DECEMBER 2026', copy: esc(description), crumbs})}
       <div class="wrap section policy-layout">
         <article aria-label="${esc(title)}">
           ${topics.map(([heading, text]) => `<section><h2>${esc(heading)}</h2><p>${text}</p></section>`).join('')}
@@ -325,8 +325,8 @@ function policyPage(path, title, description, topics, contact) {
 policyPage('/privacy-policy/', 'Privacy Policy',
   'How Lotus Engineering handles your details when you browse our website or request a quotation.', [
     ['Preparing an enquiry', 'The form uses your name, selected product or service and requirements to prepare an editable draft in your browser. Email enquiries also require your email address. You can include your company, phone number and project location. Preparing the draft does not send it to us.'],
-    ['Photos and drawings', 'A photo selected on the form is previewed locally. To share it, attach it in WhatsApp or your email app. Please remove personal details, faces and confidential site information that we do not need for your quote.'],
-    ['Opening and sending your draft', 'Opening WhatsApp passes the message to WhatsApp through a link, which may appear in browser history. Opening your email app passes it the subject and message. These services handle information under their own privacy policies. If you copy the draft, it goes to your device’s clipboard.'],
+    ['Photos and drawings', 'A photo selected on the form is previewed locally. To share it, attach it in WhatsApp or Gmail. Please remove personal details, faces and confidential site information that we do not need for your quote.'],
+    ['Opening and sending your draft', 'Opening Gmail shares the subject and message with Google. Opening WhatsApp shares the message with WhatsApp. Both links may appear in your browser history. These services handle information under their own privacy policies. If you copy the draft, it goes to your device’s clipboard.'],
     ['How we use your information', 'When you send an enquiry, we receive your message, contact details and any attachments. We use them to understand the project, clarify specifications, prepare a quotation and follow up. People involved in estimating or fulfilling your request may need relevant details. We may also disclose information where required by law.'],
     ['Website security and hosting', 'This site uses HTTPS to protect traffic between your browser and the website. Our hosting provider, Vercel, may process technical information such as your IP address, browser type and requested pages to deliver and secure the site. The enquiry form does not save drafts in a website database.'],
     ['Records and privacy requests', 'Sent enquiries may remain in email, WhatsApp and project records for follow-up, order support or legal recordkeeping. You can ask us to review, correct or delete your details, or to stop following up. Some records may need to be kept to meet legal obligations.'],
@@ -366,15 +366,15 @@ sections.set(enquiry, {
             <div class="full-width">
               <label for="quote-photo">Photo (optional)</label>
               <input type="file" id="quote-photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="quote-photo-hint quote-photo-status">
-              <p class="form-hint" id="quote-photo-hint">Choose a JPG, PNG or WebP photo up to 10 MB. Attach it in WhatsApp or your email app before sending.</p>
+              <p class="form-hint" id="quote-photo-hint">Choose a JPG, PNG or WebP photo up to 10 MB. Attach it in WhatsApp or Gmail before sending.</p>
               <p id="quote-photo-status" role="status" aria-live="polite"></p>
               <button id="remove-photo" class="button secondary" type="button" hidden>Remove photo</button>
               <img class="quote-photo-preview" id="quote-photo-preview" alt="Selected enquiry photo" hidden>
             </div>
-            <label class="full-width">Send via <span>*</span><select name="channel" required><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select></label>
+            <label class="full-width">Send via <span>*</span><select name="channel" required><option value="email">Email (Gmail)</option><option value="whatsapp">WhatsApp</option></select></label>
           </div>
           <p class="form-hint" id="quote-hint">Include the application, quantity and any measurements you have.</p>
-          <p class="form-hint privacy-note" id="privacy-note">Opening WhatsApp or your email app shares the draft with that service. We receive it when you send it. <a href="/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy<span class="visually-hidden"> (opens in a new tab)</span> ${icon('diagonal')}</a></p>
+          <p class="form-hint privacy-note" id="privacy-note">Opening WhatsApp or Gmail shares the draft with that service. We receive it when you send it. <a href="/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy<span class="visually-hidden"> (opens in a new tab)</span> ${icon('diagonal')}</a></p>
           <button class="button primary" type="submit" aria-describedby="privacy-note">Prepare enquiry ${icon('arrow')}</button>
         </form>
         <div class="draft-panel" id="quote-draft" hidden>
@@ -383,7 +383,7 @@ sections.set(enquiry, {
           <p class="quote-attachment-note" id="quote-attachment-note" hidden></p>
           <label id="draft-subject-field">Subject<input type="text" id="draft-subject" maxlength="200"></label>
           <label>Message<textarea id="draft-text" rows="12" required></textarea></label>
-          <div class="actions"><a class="button primary" id="open-quote-draft" href="mailto:${company.email}" rel="noreferrer">Open email draft</a><button class="button secondary" id="copy-enquiry" type="button">Copy enquiry</button></div>
+          <div class="actions"><a class="button primary" id="open-quote-draft" target="_blank" rel="noopener noreferrer">Open Gmail</a><button class="button secondary" id="copy-enquiry" type="button">Copy enquiry</button></div>
           <p class="copy-status" id="copy-status" role="status"></p>
         </div>
       </div>
