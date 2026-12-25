@@ -1,3 +1,4 @@
+import { diagram } from "./diagrams.mjs";
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { categories, commonQuestions, company, products } from './catalog.mjs';
@@ -221,14 +222,15 @@ for (const product of products) {
   const crumbs = [...productCrumb, [product.name, productPath(product)]];
   const isCentrifugalFan = product.slug === 'centrifugal-fans';
   const photo = productPhotos[product.slug];
+  const schematic = diagram(product);
   const overviewVisual = isCentrifugalFan ? fanViewer
     : photo ? `<figure class="product-photo">${visual(product.image, photo)}<figcaption>${photo.caption}</figcaption></figure>`
-    : product.imageMode ? `<aside class="application-panel">${icon(product.icon)}<p>${esc(product.application)}</p>${line('What to share for a quote', '#quote-specifications', 'arrow')}</aside>`
-    : `<figure>${visual(product.image, { small: true })}<figcaption>Illustrative image</figcaption></figure>`;
+    : schematic ||
+      `<figure>${visual(product.image, { small: true })}<figcaption>Illustrative image</figcaption></figure>`;
   const related = products.filter(item => item !== product).sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category)).slice(0, 2);
   sections.set(productPath(product), {
     title: product.title, description: product.summary + ' Request a project-specific quote from Lotus Engineering, Bengaluru.',
-    active: catalog, crumbs, product, image: product.imageMode ? undefined : product.image, questions: product.questions,
+    active: catalog, crumbs, product, image: schematic ? undefined : product.image, questions: product.questions,
     body: `
       ${intro({heading: esc(product.name), label: 'PRODUCTS / ' + esc(product.category.toUpperCase()), copy: esc(product.summary), crumbs, extra: `<div class="actions">${button('Enquire about this product', quotePath(product), 'primary', 'diagonal')}${button('Compare products', catalog, 'outline')}</div>`})}
       <section class="section product-overview"><div class="wrap split product-split"><div class="split-copy">
@@ -363,8 +365,10 @@ sections.set(enquiry, {
             <label class="full-width">Requirements <span>*</span><textarea name="requirements" rows="5" required minlength="10" maxlength="1200" aria-describedby="quote-hint" placeholder="Application, quantity, specifications and target date"></textarea></label>
             <div class="full-width">
               <label for="quote-photo">Photo (optional)</label>
-              <input type="file" id="quote-photo" name="photo" accept="image/*" aria-describedby="quote-photo-hint">
-              <p class="form-hint" id="quote-photo-hint">Choose a photo to preview it here. Attach it in WhatsApp or your email app before sending.</p>
+              <input type="file" id="quote-photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="quote-photo-hint quote-photo-status">
+              <p class="form-hint" id="quote-photo-hint">Choose a JPG, PNG or WebP photo up to 10 MB. Attach it in WhatsApp or your email app before sending.</p>
+              <p id="quote-photo-status" role="status" aria-live="polite"></p>
+              <button id="remove-photo" class="button secondary" type="button" hidden>Remove photo</button>
               <img class="quote-photo-preview" id="quote-photo-preview" alt="Selected enquiry photo" hidden>
             </div>
             <label class="full-width">Send via <span>*</span><select name="channel" required><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select></label>
@@ -396,6 +400,7 @@ sections.set(enquiry, {
 
 const organization = {
   '@type': 'Organization', '@id': origin + '/#organization', name: company.name,
+  image: origin + '/assets/' + fanFront + '.webp',
   url: origin + '/', email: company.email, telephone: company.tel, sameAs: [company.justdial],
   address: {'@type': 'PostalAddress', streetAddress: company.street, addressLocality: 'Bengaluru', addressRegion: company.region, postalCode: company.pin, addressCountry: 'IN'},
 };

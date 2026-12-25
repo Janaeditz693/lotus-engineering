@@ -319,3 +319,8 @@ address { font-style: normal; }
   .footer-bottom { flex-direction: column; align-items: start; }
   .policy-links a { padding-block: 6px; }
 }
+#quote-photo-status:not(:empty) { margin-block: 8px; font-weight: 600; color: var(--drab-amber); overflow-wrap: anywhere; }
+#quote-form button:disabled { opacity: .6; cursor: wait; }
+.quote-attachment-note { overflow-wrap: anywhere; }
+.equipment-diagram svg { display: block; width: 100%; background: #e6ecef; border-radius: var(--radius); }
+.equipment-diagram .flow { fill: none; stroke: #ae490c; stroke-width: 5; marker-end: url(#tip); }

@@ -152,16 +152,65 @@ if (form) {
   channel.addEventListener('change', updateEmailRequirement);
   updateEmailRequirement();
 
+  const photoStatus = document.querySelector('#quote-photo-status');
+  const removePhoto = document.querySelector('#remove-photo');
+  const prepare = form.querySelector('[type="submit"]');
   let photoUrl;
-  photo.addEventListener('change', () => {
+  let validPhoto;
+  const clearPhoto = (message = '') => {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
-    const file = photo.files[0];
-    photoUrl = file ? URL.createObjectURL(file) : undefined;
-    preview.hidden = !photoUrl;
-    if (photoUrl) preview.src = photoUrl;
-    else preview.removeAttribute('src');
+    photoUrl = undefined;
+    validPhoto = undefined;
+    preview.hidden = removePhoto.hidden = attachmentNote.hidden = true;
+    preview.removeAttribute('src');
+    attachmentNote.textContent = '';
+    prepare.disabled = false;
+    photoStatus.textContent = message;
+  };
+  removePhoto.addEventListener('click', () => {
+    photo.value = '';
+    clearPhoto('Photo removed.');
+    photo.focus();
   });
-  preview.addEventListener('error', () => { preview.hidden = true; });
+  photo.addEventListener('change', async () => {
+    clearPhoto();
+    const file = photo.files[0];
+    if (!file) return;
+    const reject = message => {
+      photo.value = '';
+      clearPhoto(message + ' Choose another photo or continue without one.');
+    };
+    if (file.size > 10000000) return reject('Photo exceeds 10 MB.');
+    const types = { 'image/jpeg': /\.jpe?g$/i, 'image/png': /\.png$/i, 'image/webp': /\.webp$/i };
+    if (!Object.hasOwn(types, file.type) || !types[file.type].test(file.name)) {
+      return reject('Use a JPG, PNG or WebP image.');
+    }
+    prepare.disabled = true;
+    removePhoto.hidden = false;
+    photoStatus.textContent = 'Checking photo…';
+    const url = photoUrl = URL.createObjectURL(file);
+    try {
+      const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      if (photoUrl !== url) return;
+      const header = String.fromCharCode(...bytes);
+      const matches = {
+        'image/jpeg': header.startsWith('\xff\xd8\xff'),
+        'image/png': header.startsWith('\x89PNG\r\n\x1a\n'),
+        'image/webp': header.startsWith('RIFF') && header.slice(8) === 'WEBP',
+      };
+      if (!matches[file.type]) return reject('This file is not a valid photo.');
+      preview.src = url;
+      await preview.decode();
+      if (photoUrl !== url) return;
+      validPhoto = file;
+      preview.hidden = false;
+      photoStatus.textContent = 'Photo preview ready.';
+      prepare.disabled = false;
+      if (!draft.hidden) showDraft();
+    } catch {
+      if (photoUrl === url) reject('This photo could not be opened.');
+    }
+  });
 
   const heading = document.querySelector('#draft-heading');
   const subjectField = document.querySelector('#draft-subject-field');
@@ -190,7 +239,7 @@ if (form) {
     openDraft.textContent = useWhatsApp ? 'Open WhatsApp' : 'Open email app';
     openDraft.target = useWhatsApp ? '_blank' : '_self';
     draftInstructions.textContent = 'Edit your draft here, then send it in ' + app + '.';
-    const file = photo.files[0];
+    const file = validPhoto;
     attachmentNote.hidden = !file;
     attachmentNote.textContent = file ? 'Attach “' + file.name + '” in ' + app + ' before sending.' : '';
     syncDraft();
@@ -208,6 +257,7 @@ if (form) {
   let previousBody;
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (prepare.disabled) return;
     const fields = new FormData(form);
     const get = name => fields.get(name).trim();
     const nameField = form.elements.namedItem('name');
